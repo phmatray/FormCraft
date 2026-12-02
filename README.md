@@ -110,7 +110,7 @@ dotnet add package FormCraft.ForMudBlazor
 Adapters are mutually exclusive: `AddFormCraftMudBlazor()` and `AddFormCraftFluentUI()` cannot be
 registered in the same container, and the second call throws.
 
-**Target frameworks:** `net8.0` and `net10.0`.
+**Target frameworks:** `net8.0`, `net10.0` and `net11.0`.
 
 ## Quick start
 
@@ -649,7 +649,7 @@ What changed in each release is in the [changelog](CHANGELOG.md) and on the
 
 ## Tech Stack
 
-- **.NET 10 · .NET 8**
+- **.NET 11 · .NET 10 · .NET 8**
 - Microsoft.AspNetCore.Components.WebAssembly
 - Microsoft.AspNetCore.Components.WebAssembly.DevServer
 - MudBlazor

@@ -100,7 +100,7 @@
      is deliberately unset, so `IDE*` analyzers never run during a build; before #301 that meant
      nothing anywhere read those severities and 574 violations had accumulated across 201 files.
 - ⚠️ **`dotnet format` corrupts multi-targeted files when *applying*.** `FormCraft` is
-  `net8.0;net10.0`, so a fix can be applied once per TFM and land as a literal
+  `net8.0;net10.0;net11.0`, so a fix can be applied once per TFM and land as a literal
   `<<<<<<< TODO: Unmerged change from project 'FormCraft(net10.0)'` conflict block **written into the
   `.cs` file** (measured in #301 on `FieldRendererBase.cs`; the result does not compile). Verify mode
   never writes, so CI is unaffected. **The guard is `FormCraft.UnitTests/Ci/ConflictMarkerTests`**
@@ -108,10 +108,10 @@
   cannot reach `dev` unnoticed. `grep -rl '<<<<<<< TODO' --include='*.cs' .` is still useful as a
   quick diagnostic right after an apply run, but the test is what actually enforces this.
 - **Prerequisites / caveats:**
-  - `global.json` pins SDK `10.0.401` with `rollForward: latestFeature`, and opts `dotnet test` in to native MTP mode (#371).
-  - Multi-target `net8.0;net10.0` — a build error can be TFM-specific; read which TFM the error names.
-    The **test** projects are single-target `net10.0`, so each has exactly one host binary under
-    `bin/<cfg>/net10.0/` — no per-TFM ambiguity when picking the path above.
+  - `global.json` pins SDK `11.0.100` with `rollForward: latestFeature`, and opts `dotnet test` in to native MTP mode (#371).
+  - Multi-target `net8.0;net10.0;net11.0` — a build error can be TFM-specific; read which TFM the error names.
+    The **test** projects target `net10.0;net11.0`, so each has one host binary per TFM under
+    `bin/<cfg>/<tfm>/`: pick the one you mean in the path above.
   - Nuke wrapper: `./build.sh` / `./build.cmd <Target>` (`Clean`, `Restore`, `Compile`, `Test`, `Pack`,
     `Continuous`). `Test` is `DependsOn(Compile)` with `--no-build --no-restore`.
 

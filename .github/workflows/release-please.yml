@@ -123,7 +123,10 @@ jobs:
       - name: 'Setup: .NET SDK'
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          # SDK 11 builds everything; 10 is there to run the net10.0 tests and build project.
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # Trusted Publishing: exchanges the OIDC token for a NuGet key valid ~1 hour, so no long-lived
       # secret is stored. Nuke reads it from the NUGET_API_KEY environment variable exactly as

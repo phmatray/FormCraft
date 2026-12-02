@@ -45,7 +45,7 @@ By participating in this project, you are expected to uphold our Code of Conduct
 
 ### Prerequisites
 
-- .NET 9.0 SDK or later
+- .NET 11 SDK, plus the .NET 10 runtime (the tests run on both)
 - Visual Studio 2022, VS Code, or JetBrains Rider
 - Git
 

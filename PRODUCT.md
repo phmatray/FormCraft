@@ -37,7 +37,7 @@ restore on controls that unmount), not left for the app to add.
 ## Capabilities and Constraints
 
 - Packages: `FormCraft` (core), `FormCraft.ForMudBlazor`, `FormCraft.ForFluentUI`. The demo uses MudBlazor.
-- Targets: net8.0 and net10.0 (library); the demo is net10.0.
+- Targets: net8.0, net10.0 and net11.0 (library); the demo is net10.0.
 - ~20 demos ordered Beginner → Intermediate → Advanced by `DemoRegistry`, plus Markdown docs pages.
 - Capabilities shown: simplified/fluent/attribute-based builders, field groups, dependencies,
   cross-field and FluentValidation, async value providers, custom renderers, file upload, LOV,
