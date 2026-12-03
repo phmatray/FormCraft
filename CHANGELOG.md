@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
   release's section here when it opens the release PR.
 -->
 
+## [4.1.0](https://github.com/phmatray/FormCraft/compare/v4.0.0...v4.1.0) (2026-12-03)
+
+
+### Features
+
+* support .NET 11 alongside .NET 8 and 10 ([#505](https://github.com/phmatray/FormCraft/issues/505)) ([3fdd219](https://github.com/phmatray/FormCraft/commit/3fdd2190e4b43376bedc481bacc48203a37fa09c))
+
 ## [4.0.0](https://github.com/phmatray/FormCraft/compare/v3.1.0...v4.0.0) (2026-09-24)
 
 
