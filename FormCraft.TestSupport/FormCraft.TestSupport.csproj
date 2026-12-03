@@ -3,7 +3,7 @@
   <PropertyGroup>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>FormCraft.TestSupport</RootNamespace>
     <!-- Test-only infrastructure, shared by the adapter test suites - never shipped as a package. -->
     <IsPackable>false</IsPackable>

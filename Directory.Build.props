@@ -6,6 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CS1591;CS8620</NoWarn>
+    <!--
+      Two analyzers new in the .NET 11 SDK. BL0012 asks to remove a trailing StateHasChanged: that
+      changes when a form re-renders, so it would be its own change, with its own tests. BL0016 wants
+      a try/catch around JS interop and does not see the one in FocusRestore.FocusSafelyAsync.
+    -->
+    <NoWarn>$(NoWarn);BL0012;BL0016</NoWarn>
     
     <!-- Deterministic builds for CI/CD -->
     <Deterministic>true</Deterministic>

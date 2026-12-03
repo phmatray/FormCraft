@@ -184,7 +184,9 @@ public partial class FormCraftComponent<TModel>
 
     public bool Validate()
     {
+#pragma warning disable CS0618 // .NET 11 marks the synchronous EditContext.Validate() obsolete; this is our synchronous API
         return _editContext?.Validate() ?? false;
+#pragma warning restore CS0618
     }
 
     /// <summary>
@@ -198,7 +200,11 @@ public partial class FormCraftComponent<TModel>
             return await _validator.ValidateModelAsync();
         }
 
+#if NET11_0_OR_GREATER
+        return _editContext is not null && await _editContext.ValidateAsync();
+#else
         return _editContext?.Validate() ?? false;
+#endif
     }
 
     public EditContext? GetEditContext()
@@ -399,9 +405,7 @@ public partial class FormCraftComponent<TModel>
         // EditForm's OnValidSubmit relies on the synchronous EditContext.Validate(),
         // which returns before async validators finish. Await the full validation
         // pass explicitly so async validators can block submission.
-        var isValid = _validator != null
-            ? await _validator.ValidateModelAsync()
-            : _editContext?.Validate() ?? false;
+        var isValid = await ValidateAsync();
 
         if (isValid && OnValidSubmit.HasDelegate)
         {

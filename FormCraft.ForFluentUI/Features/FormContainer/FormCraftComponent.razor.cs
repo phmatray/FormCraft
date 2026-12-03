@@ -197,7 +197,9 @@ public partial class FormCraftComponent<TModel> where TModel : new()
         SecurityEnforcer.EncryptConfiguredFields(Model, Configuration?.Security);
 
     /// <summary>Validates the form synchronously. Prefer <see cref="ValidateAsync"/>.</summary>
+#pragma warning disable CS0618 // .NET 11 marks the synchronous EditContext.Validate() obsolete; this is our synchronous API
     public bool Validate() => _editContext?.Validate() ?? false;
+#pragma warning restore CS0618
 
     /// <summary>
     /// Validates the form, awaiting any asynchronous validators before returning.
@@ -209,7 +211,11 @@ public partial class FormCraftComponent<TModel> where TModel : new()
             return await _validator.ValidateModelAsync();
         }
 
+#if NET11_0_OR_GREATER
+        return _editContext is not null && await _editContext.ValidateAsync();
+#else
         return _editContext?.Validate() ?? false;
+#endif
     }
 
     /// <summary>The form's <see cref="EditContext"/>, or null before the first render.</summary>
@@ -396,9 +402,7 @@ public partial class FormCraftComponent<TModel> where TModel : new()
 
         // EditForm's OnValidSubmit relies on the synchronous EditContext.Validate(), which returns
         // before async validators finish. Await the full pass explicitly so they can block submit.
-        var isValid = _validator is not null
-            ? await _validator.ValidateModelAsync()
-            : _editContext?.Validate() ?? false;
+        var isValid = await ValidateAsync();
 
         if (isValid && OnValidSubmit.HasDelegate)
         {

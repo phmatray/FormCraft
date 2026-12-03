@@ -7,7 +7,9 @@ name: PR title lint
 # simply dropped its change out of the next release with no signal at all.
 
 on:
-  pull_request_target:
+  # Not pull_request_target: GitHub refuses it on public repositories by default, and reading the
+  # title needs no write access.
+  pull_request:
     # A code push (`synchronize`) can't change the PR title, so re-linting on it is wasted work;
     # lint only when the title can actually change (opened/edited) or a closed PR reopens.
     # `ready_for_review` is included so the draft gate below re-evaluates when a draft PR flips to
@@ -16,7 +18,7 @@ on:
     types: [opened, edited, reopened, ready_for_review]
 
 permissions:
-  pull-requests: write
+  pull-requests: read
 
 jobs:
   lint-pr-title:
@@ -26,8 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # SHA-pinned: this runs under pull_request_target with `pull-requests: write`, so a mutable
-      # tag is the highest-value thing to pin here.
-      - uses: amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50 # v6
+      # SHA-pinned: a third-party action, so its tag could be moved.
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
