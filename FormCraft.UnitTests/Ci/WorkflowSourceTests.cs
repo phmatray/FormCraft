@@ -487,7 +487,7 @@ public class WorkflowSourceTests
         // The discovery primitive the whole TestReportingTests family rests on: it decides which
         // workflows are held to the artifact contract, so a regression here does not redden
         // anything — it just quietly shrinks the set being checked.
-        var matched = WorkflowSource.Matching(@"\./build\.(cmd|sh|ps1)\s+(Test|Pack|Continuous)\b");
+        var matched = WorkflowSource.Matching(@"dotnet run build\.cs --[^\n]*\b(test|pack|publish)\b");
 
         matched.ShouldBe(["ci.yml", "continuous.yml", "release-please.yml"]);
     }
@@ -496,7 +496,7 @@ public class WorkflowSourceTests
     public void Matching_Should_Not_Be_Satisfied_By_A_Commented_Out_Invocation()
     {
         // The other half of the same decision, and the reason Matching strips before it matches.
-        // release-please.yml discusses `./build.cmd Continuous` in prose; ci.yml's comment block
+        // release-please.yml discusses `dotnet run build.cs -- publish` in prose; ci.yml's comment block
         // names `**/TestResults/`, a glob its wiring deliberately no longer uses. Neither may count.
         WorkflowSource.Matching(@"\*\*/TestResults/").ShouldBeEmpty();
     }
@@ -513,12 +513,12 @@ public class WorkflowSourceTests
 
         // The point of the split: the build invocation belongs to `nupkg` alone, so an assertion
         // about the upload can be held against that same job rather than against the whole file.
-        jobs["nupkg"].ShouldContain("./build.cmd Pack");
+        jobs["nupkg"].ShouldContain("dotnet run build.cs -- pack");
 
         // And `release-please` reads as test-running only if comments survive the split — this file
-        // *discusses* `./build.cmd Pack` in a comment block inside that job. Stripping before
+        // *discusses* `dotnet run build.cs -- pack` in a comment block inside that job. Stripping before
         // splitting is what keeps a commented-out invocation from marking a job as running the build.
-        jobs["release-please"].ShouldNotContain("./build.cmd");
+        jobs["release-please"].ShouldNotContain("dotnet run build.cs");
     }
 
     [Fact]

@@ -3,14 +3,11 @@ using System.Text.RegularExpressions;
 namespace FormCraft.Build;
 
 /// <summary>
-/// The rule that decides whether a git tag is a release tag, extracted from <c>Build.IsOnVersionTag</c>
-/// so it can be tested without instantiating Nuke's <c>Build</c> (#227).
+/// The rule that decides whether a git tag is a release tag (#227).
 /// </summary>
 /// <remarks>
-/// This file is <b>linked</b> into <c>FormCraft.UnitTests</c> rather than referenced. A
-/// <c>ProjectReference</c> to <c>_build.csproj</c> would drag Nuke and its whole dependency graph
-/// into the library test assemblies, so it deliberately depends on nothing but
-/// <c>System.Text.RegularExpressions</c> — keep it that way.
+/// <c>build.cs</c> includes this file and <c>FormCraft.UnitTests</c> links it, so it depends on nothing
+/// but <c>System.Text.RegularExpressions</c>. Keep it that way.
 /// </remarks>
 internal static class BuildVersioning
 {

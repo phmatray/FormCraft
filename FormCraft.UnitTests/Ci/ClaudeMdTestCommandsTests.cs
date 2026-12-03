@@ -22,7 +22,7 @@ namespace FormCraft.UnitTests.Ci;
 /// <b>What is no longer guarded.</b> A bare <c>dotnet test --filter "…"</c> was inert under the
 /// bridge (#299) and now really filters (measured: 6 tests for <c>FullyQualifiedName~Gitignore</c>),
 /// so it has left the pattern. <see cref="TestReportingTests.BuildScript_Should_Not_Use_DotNetTests_VSTest_Logger_Or_Results_Settings" />
-/// pins the same class of mistake in <c>build/Build.cs</c>; this class covers the documentation.
+/// pins the same class of mistake in <c>build.cs</c>; this class covers the documentation.
 /// </para>
 /// <para>
 /// <b>Scanned at command position, not by substring.</b> The corrected prose has to be able to

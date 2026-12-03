@@ -4,12 +4,9 @@ namespace FormCraft.UnitTests.Ci;
 
 /// <summary>
 /// Guards the build's test-reporting contract (#231). Every claim here was inert before that issue:
-/// <c>Build.cs</c> asked for a results directory and two loggers through <c>DotNetTest</c>'s VSTest
-/// surface, <c>dotnet test</c> forwarded them as the MSBuild properties
-/// <c>VSTestResultsDirectory</c>/<c>VSTestLogger</c>, and Microsoft.Testing.Platform ignored both
-/// outright (warning <c>MTP0001</c>). So <c>test-results/</c> was never created, no trx or html
-/// report was ever produced, and the <c>Test</c> target's <c>.Produces(...)</c> lines described files
-/// that did not exist.
+/// the build asked for a results directory and two loggers through VSTest's options, and
+/// Microsoft.Testing.Platform ignored both (warning <c>MTP0001</c>). So <c>test-results/</c> was never
+/// created and no trx or html report was ever produced.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -37,11 +34,10 @@ public class TestReportingTests
     private const string UploadStepName = "Publish: test-results";
 
     /// <summary>
-    /// Every Nuke target that reaches <c>Test</c>, directly or through <c>DependsOn</c>: <c>Pack</c>,
-    /// <c>Publish</c>, <c>PublishIfNeeded</c>, <c>Continuous</c> and <c>Release</c> all run the suite.
+    /// Every build target that reaches <c>test</c>: <c>pack</c> and <c>publish</c> run the suite too.
     /// A workflow invoking any of them owes the artifact.
     /// </summary>
-    private const string TargetsThatRunTests = "Test|Pack|PublishIfNeeded|Publish|Continuous|Release";
+    private const string TargetsThatRunTests = "test|pack|publish";
 
     /// <summary>
     /// Maps an artifact extension to the runner option that has to be present for the build to
@@ -64,12 +60,11 @@ public class TestReportingTests
     };
 
     /// <summary>
-    /// The wrapper invocation that means a job runs the suite. Matched anywhere in the job's
-    /// comment-stripped text rather than on a <c>run:</c> prefix: a <c>run: |</c> block puts the
-    /// command on a later line, and the repo documents <c>./build.sh</c> as the macOS/Linux entry
-    /// point alongside <c>./build.cmd</c>.
+    /// The invocation that means a job runs the suite. Matched anywhere in the job's comment-stripped
+    /// text rather than on a <c>run:</c> prefix: a <c>run: |</c> block puts the command on a later
+    /// line.
     /// </summary>
-    private static string InvocationPattern => $@"\./build\.(cmd|sh|ps1)\s+({TargetsThatRunTests})\b";
+    private static string InvocationPattern => $@"dotnet run build\.cs --[^\n]*\b({TargetsThatRunTests})\b";
 
     /// <summary>One job of one workflow — the scope every workflow claim below is held against.</summary>
     private sealed record TestRunningJob(string Workflow, string Job, string Text)
@@ -79,7 +74,7 @@ public class TestReportingTests
     }
 
     /// <summary>
-    /// Every (workflow, job) pair that reaches Nuke's <c>Test</c> target, discovered rather than
+    /// Every (workflow, job) pair that reaches the build's <c>test</c> target, discovered rather than
     /// listed, so a workflow — or a job — added later is held to the same contract on the day it
     /// lands, which is the failure mode this guard is about: <c>release-please.yml</c> was left
     /// behind by #225 and nobody noticed.
@@ -112,7 +107,7 @@ public class TestReportingTests
         // It is deliberately only half the protection — it fires when the set is *entirely* empty,
         // and cannot see one workflow dropping out. That case is covered by the test below.
         TestRunningJobs.ShouldNotBeEmpty(
-            $"no job invokes ./build.[cmd|sh|ps1] ({TargetsThatRunTests}) — every assertion over this set would pass vacuously");
+            $"no job invokes dotnet run build.cs -- ({TargetsThatRunTests}) — every assertion over this set would pass vacuously");
 
         return TestRunningJobs;
     }
@@ -163,8 +158,8 @@ public class TestReportingTests
         && option.StartsWith("--report", StringComparison.Ordinal);
 
     /// <summary>
-    /// The report kinds <c>build/Build.cs</c> holds in its one <c>ReporterBackedReports</c> list —
-    /// the single source both <c>.Produces(...)</c> and the post-run guard read since #276.
+    /// The report kinds <c>build.cs</c> holds in its one <c>ReportKinds</c> list, which the post-run
+    /// guard reads (#276).
     /// </summary>
     /// <remarks>
     /// Parsed out of the script rather than restated here, for the same reason the list exists at
@@ -173,86 +168,27 @@ public class TestReportingTests
     /// </remarks>
     private static List<string> GuardedReportKinds(string build)
     {
-        var list = Regex.Match(build, @"ReporterBackedReports\s*=\s*\[(?<kinds>[^\]]*)\]");
+        var list = Regex.Match(build, @"ReportKinds\s*=\s*\[(?<kinds>[^\]]*)\]");
 
         list.Success.ShouldBeTrue(
-            "build/Build.cs no longer holds its guarded report kinds in one ReporterBackedReports "
-            + "list, so the promise and the guard can drift apart again (#276)");
+            "build.cs no longer holds its guarded report kinds in one ReportKinds list (#276)");
 
         var kinds = Regex
             .Matches(list.Groups["kinds"].Value, @"""(?<kind>[^""]+)""")
             .Select(match => match.Groups["kind"].Value)
             .ToList();
 
-        // The same vacuity rule PromisedGlobs states, and for the same reason. The outer match
+        // An empty list would satisfy every caller. The outer match
         // succeeds on ANY bracketed initializer, so entries that stop being string literals — a
         // refactor to `[TrxGlob, HtmlGlob]` or `[.. DefaultReports]` — would return an empty list
         // here with nothing thrown, and every "no kind is unguarded" assertion downstream is of the
         // form an empty list satisfies trivially.
         kinds.ShouldNotBeEmpty(
-            "ReporterBackedReports holds no string-literal globs this file can read, so every "
+            "ReportKinds holds no string-literal globs this file can read, so every "
             + "assertion derived from it would pass vacuously");
 
         return kinds;
     }
-
-    /// <summary>
-    /// Every glob the <c>Test</c> target promises under <c>TestResultsDirectory</c>, as written —
-    /// e.g. <c>**/*.trx</c>. Shared so the "is recursive" and "is backed by a reporter" assertions
-    /// read one list: a glob only one of them could see would let the pair disagree about what the
-    /// target actually promises.
-    /// </summary>
-    /// <remarks>
-    /// The vacuity guard lives here rather than in each caller, for the reason
-    /// <see cref="JobsThatRunTests" /> holds its own: every assertion over this list is of the form
-    /// "no promised glob offends", which an empty list satisfies trivially. A reformatted
-    /// <c>.Produces</c> line would empty it and turn both callers green while checking nothing, and
-    /// a third caller added later would have to remember to repeat the check.
-    /// <para>
-    /// Since #276 the reporter-backed globs are no longer written out one per line: <c>.Produces</c>
-    /// reads the same <c>ReporterBackedReports</c> list the guard does, so the promise and the check
-    /// cannot drift. They are still promises, so they are still collected here — and the path prefix
-    /// is <em>captured</em> rather than assumed, which is what keeps "is it recursive?" a real
-    /// question for a derived glob instead of an answer this helper quietly supplies itself.
-    /// </para>
-    /// </remarks>
-    private static List<string> PromisedGlobs(string build)
-    {
-        var promised = Regex
-            .Matches(build, """\.Produces\(TestResultsDirectory\s*/\s*"(?<glob>[^"]+)"\)""")
-            .Select(match => match.Groups["glob"].Value)
-            .ToList();
-
-        // Unconditional on purpose. Gating this on "does .Produces mention the list?" would fail
-        // OPEN: any refactor moving ReporterBackedReports off the front of that call — a spread
-        // element, `[.. ReporterBackedReports.Select(…)]` — skips the branch silently, and the
-        // three assertions over this list go green while covering neither trx nor html. An
-        // unreadable derived promise has to SHOUT, so the readability check IS the assertion.
-        var derived = Regex.Match(
-            build,
-            @"\.Produces\([\s\S]{0,80}?ReporterBackedReports[\s\S]{0,400}?TestResultsDirectory\s*/\s*""(?<prefix>[^""]+)""\s*/");
-
-        derived.Success.ShouldBeTrue(
-            "the Test target does not promise its reporter-backed artifacts from "
-            + "ReporterBackedReports under a TestResultsDirectory / \"<prefix>\" / <kind> path this "
-            + "file can read — so the recursion and reporter cross-checks below would silently stop "
-            + "covering trx and html");
-
-        var prefix = derived.Groups["prefix"].Value;
-
-        promised.AddRange(GuardedReportKinds(build).Select(kind => prefix + "/" + kind));
-
-        promised.ShouldNotBeEmpty("the Test target promises no test-results artifact at all");
-
-        return promised;
-    }
-
-    /// <summary>
-    /// The extension a promised glob resolves to — <c>trx</c> for both <c>*.trx</c> and
-    /// <c>**/*.trx</c>, so the reporter cross-check reads the same answer either side of #256's
-    /// move to per-project subdirectories.
-    /// </summary>
-    private static string ExtensionOf(string glob) => glob[(glob.LastIndexOf('.') + 1)..];
 
     /// <summary>
     /// The upload step as it appears <em>within that job</em> — so an assertion about it cannot be
@@ -428,7 +364,7 @@ public class TestReportingTests
         // The conforming job is in the same call on purpose: passed one job at a time, this would pass
         // just as happily against a helper that returned the whole list whenever any member offended —
         // which in production (three jobs) would destroy the "names the offending job" property.
-        var missing = Job("build", "  - name: 'Run: Test'\n    run: ./build.sh Test");
+        var missing = Job("build", "  - name: 'Run: Test'\n    run: dotnet run build.cs -- test");
 
         UploadOffenders([Job("good", ConformingUploadStep), missing], UploadClaims[claimName])
             .ShouldBe([missing]);
@@ -464,18 +400,15 @@ public class TestReportingTests
     }
 
     [Fact]
-    public void BuildScript_Should_Not_Use_DotNetTests_VSTest_Logger_Or_Results_Settings()
+    public void BuildScript_Should_Not_Use_VSTest_Logger_Or_Results_Settings()
     {
-        // Under the old VSTest bridge both reached `dotnet test` as VSTest-only MSBuild properties
-        // that MTP ignored with MTP0001 (#231). In the SDK's native MTP mode (#371) `--logger` is
-        // no longer ignored but fatal: measured, `dotnet test <csproj> --logger trx` runs zero
-        // tests and exits 5. SetResultsDirectory would now work, but only as a second spelling of
-        // the `--results-directory` the build already forwards through ResultsDirectoryFor — two
-        // routes to one path is how they drift apart. The reports go through the `--` arguments.
+        // Under the old VSTest bridge MTP ignored the results directory and the loggers (#231). In the
+        // SDK's native MTP mode (#371) `--logger` is fatal: `dotnet test <csproj> --logger trx` runs
+        // zero tests and exits 5, and the VSTest properties are silently inert.
         var build = WorkflowSource.BuildScript;
 
-        build.ShouldNotContain("SetResultsDirectory");
-        build.ShouldNotContain("SetLoggers");
+        build.ShouldNotContain("--logger");
+        build.ShouldNotContain("-p:VSTest");
     }
 
     [Fact]
@@ -496,93 +429,39 @@ public class TestReportingTests
         // The options above are wiring; this is the only assertion that survives the wiring being
         // honoured today and silently dropped tomorrow, exactly as VSTestResultsDirectory was. #231
         // existed because nothing anywhere noticed months of empty output, so the build itself has
-        // to notice.
+        // to notice: no suite found, or a suite with a report missing.
         var build = WorkflowSource.BuildScript;
 
-        build.ShouldContain("Assert.NotEmpty");
+        build.ShouldMatch(@"suites\.Count == 0\)\s*return new CheckFailed\(");
+        build.ShouldMatch(@"problems\.Count == 0 \? new Ok\(\) : new CheckFailed\(");
 
-        // The kind is no longer a literal in the guard: since #276 it comes from
-        // ReporterBackedReports, which is what lets one list cover every enabled reporter. So the
-        // question "does the guard still count trx files?" is answered here by asking whether trx
-        // is in that list. That the guard actually globs the list's entries is asserted once, by
-        // BuildScript_Should_Hold_Its_Guarded_Report_Kinds_In_One_Place — restating a weaker form
-        // of it here only produces a second, vaguer failure for one cause.
         GuardedReportKinds(build).ShouldContain("*.trx");
     }
 
     [Fact]
-    public void BuildScript_Should_Assert_A_Report_Per_Test_Project()
+    public void BuildScript_Should_Assert_A_Report_Per_Suite_And_Framework()
     {
-        // "Some project emitted a trx" is a strictly weaker claim than "each did", and the gap is
-        // not hypothetical: with one suite reporting and the other silent, a whole-directory glob
-        // stays green while half the artifact is missing — the same nothing-happens silence #231
-        // was filed about, just at half scale. Since #256 each project owns a subdirectory, so the
-        // guard can and must be asked per project.
+        // "Some suite emitted a trx" is a strictly weaker claim than "each did": with one suite
+        // reporting and the other silent, a whole-directory glob stays green while half the artifact
+        // is missing. Each suite owns a directory per framework, and the guard looks there (#256).
         var build = WorkflowSource.BuildScript;
 
-        // The behaviour this whole issue turns on, and the one thing every other assertion here
-        // survives the loss of: the runner is pointed at a directory derived from the project. Drop
-        // it and both suites write into one directory under names that differ only by microsecond —
-        // #256 undone, with this file still green.
         build.ShouldMatch(
-            @"TestResultsDirectory\s*/\s*project\.Name",
-            "the results directory is not derived per project, so the two suites' reports collide again");
+            @"""--results-directory"",\s*Path\.GetFullPath\(ResultsFor\(suite\)\)",
+            "the runner is not handed the suite's own results directory");
 
-        build.ShouldNotMatch(
-            @"""--results-directory"",\s*TestResultsDirectory\s*,",
-            "the runner is handed the shared results directory rather than the project's own");
-
-        // Re-anchored rather than widened. The old pattern named the trx literal, which the guard
-        // no longer contains since #276, so it could never fire again — but rejecting *any*
-        // whole-directory glob would throw away the allowance the original comment made on purpose:
-        // a future target may have perfectly good reason to glob the whole results directory. What
-        // must not come back is the *guard* doing so, so the prohibition is scoped to the guard by
-        // anchoring on the shared list only the guard reads.
-        build.ShouldNotMatch(
-            @"ReporterBackedReports[\s\S]{0,300}?TestResultsDirectory\.GlobFiles\(",
-            "the report guard globs the whole results directory again, so one silent suite passes it");
-
-        // The reports are looked for in the project's own directory, not the shared one.
         build.ShouldMatch(
-            @"ResultsDirectoryFor\(\w+\)\.GlobFiles\(",
-            "the report guard does not look for the reports in the project's own results directory");
+            @"Directory\.GetFiles\(ResultsFor\(suite\), kind\)",
+            "the report guard does not look for the reports in the suite's own results directory");
 
-        // Matched on the crafted message rather than on the loop variable's identifier: renaming
-        // `project` or hoisting the string into a local is a refactor this test has no business
-        // reddening on. What is required is that each entry leads with the offending project, and
-        // names both the kinds it is missing and the directory they are missing from — the identity
-        // #256 exists to make recoverable, plus the kind #276 added.
         build.ShouldMatch(
-            @"\{[\w.]*Name\} \(no \{[^}]+\} in \{ResultsDirectoryFor\(",
-            "the missing-report message does not name the project, the missing kinds and the directory");
-    }
-
-    [Fact]
-    public void Test_Target_Should_Only_Promise_Artifacts_The_Runner_Is_Asked_To_Write()
-    {
-        // The defect this pins is not "the wrong glob", it is a .Produces(...) contract that named
-        // files nothing emitted — `*.xml` was never written by anything, in either the VSTest or the
-        // MTP world. Cross-checking the promise against the flags means the assertion cannot be
-        // satisfied by copying a literal list, and a future format switch that updates one half
-        // without the other turns red here.
-        var build = WorkflowSource.BuildScript;
-
-        // Shouldly prints the collection on failure, so this names the offending extension.
-        var unbacked = PromisedGlobs(build)
-            .Select(ExtensionOf)
-            .Where(ext => !ReporterForExtension.TryGetValue(ext, out var option) || !Enables(build, option))
-            .ToList();
-
-        unbacked.ShouldBeEmpty();
+            @"\{suite\.Name\} \{suite\.Framework\} wrote no \{[^}]+\} in \{ResultsFor\(suite\)\}",
+            "the missing-report message does not name the suite, the missing kinds and the directory");
     }
 
     [Fact]
     public void BuildScript_Should_Hold_Its_Guarded_Report_Kinds_In_One_Place()
     {
-        // Approach B of #276. What is being designed out is not the missing html check but the
-        // *second hand-maintained list*: a literal { "*.trx", "*.html" } inside the guard closes
-        // today's gap and re-opens it the moment a fourth reporter joins .Produces — which is this
-        // issue in miniature. One list, read twice.
         var build = WorkflowSource.BuildScript;
 
         var guarded = GuardedReportKinds(build);
@@ -592,14 +471,10 @@ public class TestReportingTests
         guarded.ShouldContain("*.trx");
         guarded.ShouldContain("*.html", "the html half of the artifact is unguarded again (#276)");
 
-        // BuildScript is comment-stripped, so only real code can satisfy either of these.
+        // BuildScript is comment-stripped, so only real code can satisfy this.
         build.ShouldMatch(
-            @"\.Produces\(\s*ReporterBackedReports\b",
-            "the Test target no longer promises its reporter-backed artifacts from the shared list");
-
-        build.ShouldMatch(
-            @"ReporterBackedReports\s*\.Where\(\s*(?<kind>\w+)\s*=>\s*!ResultsDirectoryFor\(\w+\)\.GlobFiles\(\k<kind>\)",
-            "the per-project guard does not glob each entry of ReporterBackedReports");
+            @"ReportKinds\.Where\(",
+            "the per-suite guard does not read each entry of ReportKinds");
     }
 
     [Fact]
@@ -610,12 +485,9 @@ public class TestReportingTests
         // runner that kept honouring --report-xunit-trx while dropping --report-xunit-html shipped
         // half an artifact with every check still green.
         //
-        // Cross-checked against the ENABLED FLAGS, not against the promised globs. Since #276 the
-        // promises are *derived from* ReporterBackedReports, so asking "is everything promised also
-        // guarded?" round-trips the guarded set through itself: it can never fail, while reading
-        // exactly like coverage — the most expensive kind of green. The flags come from the
-        // DotNetTest invocation, an independent statement of what the build asks the runner to
-        // write, so this reddens on the drift that matters: a reporter enabled but left unguarded.
+        // Cross-checked against the ENABLED FLAGS of the `dotnet test` invocation, an independent
+        // statement of what the build asks the runner to write, so this reddens on the drift that
+        // matters: a reporter enabled but left unguarded.
         var build = WorkflowSource.BuildScript;
 
         var guarded = GuardedReportKinds(build);
@@ -631,121 +503,20 @@ public class TestReportingTests
     }
 
     [Fact]
-    public void BuildScript_Should_Ask_For_Reports_Only_From_Projects_That_Completed()
+    public void BuildScript_Should_Ask_For_Reports_Only_From_Suites_That_Completed()
     {
-        // #259's property — the guard runs only for suites that COMPLETED — inherited unchanged by
-        // #276 and, until now, pinned by nothing. Which is this file's own subject matter: a suite
-        // that died writes no report either, so asking the reporter question about it reports one
-        // broken suite twice, once accurately as "did not complete" and once as a reporter
-        // regression that never happened, sending the reader off to audit MTP wiring for an
-        // unrelated failure. Drop the filter and every other assertion here stays green.
-        //
-        // Widening from one kind to two (#276) is exactly the kind of rewrite that loses a filter
-        // in passing, so the claim is anchored to the report guard specifically: the exclusion has
-        // to sit within reach of the ReporterBackedReports glob, not merely somewhere in the file.
-        //
-        // The list's own identifier is wildcarded along with the lambda parameter, per the policy
-        // stated two blocks above: renaming `failed` — arguably an improvement, since its comment
-        // says it cannot tell a red suite from a crashed host — is a refactor this has no business
-        // reddening on. What is required is that a negated membership test on the project itself
-        // still stands between the project set and the glob. #339 moved `failed` from
-        // `List<string>` to `List<Project>` so the failure summary could share `ResultsDirectoryFor`
-        // with this guard instead of hand-rolling the same path a third time, so the membership test
-        // is no longer anchored on `.Name` — asserting `.Name` here would reject the fix this issue
-        // asks for.
-        var build = WorkflowSource.BuildScript;
-
-        build.ShouldMatch(
-            @"\.Where\(\s*\w+\s*=>\s*!\w+\.Contains\(\w+\)\)[\s\S]{0,400}?ReporterBackedReports",
-            "the report guard no longer excludes projects that did not complete, so a crashed suite "
-            + "is reported twice — once as failed, once as a reporter regression that never happened");
-
-        // #339: the "did not complete" summary used to compose `TestResultsDirectory / name` by
-        // hand instead of calling `ResultsDirectoryFor` like the run and the guard above already
-        // do — a comment claiming "one home for the path" that the code did not actually hold.
-        // Pinned here so a future edit cannot quietly reintroduce the hand-rolled composition.
-        // The list's own identifier is wildcarded, per this method's own policy stated above
-        // (spec-review finding, #339): a hardcoded `failed.Select` would redden on the same
-        // rename this test already promises not to mind.
-        build.ShouldMatch(
-            @"\w+\.Select\(\s*\w+\s*=>\s*\$""\{[\w.]*Name\}[\s\S]{0,80}?ResultsDirectoryFor\(\w+\)",
-            "the \"did not complete\" summary does not get its directory from ResultsDirectoryFor");
+        // A suite that died writes no report either: asking it would report one broken suite twice,
+        // the second time as a reporter regression that never happened (#259).
+        WorkflowSource.BuildScript.ShouldMatch(
+            @"if \(run is not Ok\)[\s\S]{0,200}?ResultsFor\(suite\)[\s\S]{0,40}?else if \(MissingReports\(suite\)");
     }
 
-    /// <summary>
-    /// Guards the invariant #339 restores: a project's results directory has exactly one
-    /// definition (<c>ResultsDirectoryFor</c>), and every other reader of that path — the run, the
-    /// report guard, the "did not complete" summary, and any reader added later — goes through it
-    /// rather than composing <c>TestResultsDirectory / &lt;x&gt;</c> by hand. Structural rather than
-    /// a regex pinned to today's three callers, so a *fourth* hand-rolled derivation fails this test
-    /// on sight instead of waiting for someone to notice the comment no longer describes the code.
-    /// </summary>
     [Fact]
     public void BuildScript_Should_Derive_The_Results_Directory_In_Exactly_One_Place()
     {
-        var build = WorkflowSource.BuildScript;
-
-        // Every `TestResultsDirectory / <something>` composition in the file, captured up to the
-        // first character that cannot appear inside one of the shapes below — a statement
-        // terminator, an argument separator, or the closing paren of the call it sits in.
-        var compositions = Regex.Matches(build, @"\bTestResultsDirectory\s*/\s*[^;,)\r\n]+")
-            .Select(match => match.Value.Trim())
-            .ToList();
-
-        // The only two shapes allowed to compose the path directly: ResultsDirectoryFor's own
-        // definition (the single source), and the .Produces promise — which describes the
-        // shape of the directory on disk rather than resolving a path at runtime, so it is not the
-        // "derivation" this test is about (see Test_Target_Should_Promise_Its_Artifacts_Recursively).
-        // Matched by SHAPE, with identifiers wildcarded, rather than pinned to today's parameter
-        // names (verification-gap finding, #339): renaming ResultsDirectoryFor's parameter or the
-        // .Produces lambda's own is a refactor this test has no business reddening on — only the
-        // string literals are pinned, since ".Produces" describes a glob, not a variable.
-        string[] allowedShapes =
-        [
-            @"^TestResultsDirectory / \w+\.Name$",
-            @"^TestResultsDirectory / ""\*\*"" / \w+$",
-        ];
-
-        var stray = compositions
-            .Where(c => !allowedShapes.Any(shape => Regex.IsMatch(c, shape)))
-            .ToList();
-
-        // Shouldly prints the collection on failure, so this names the offending composition.
-        stray.ShouldBeEmpty(
-            "a project's results directory is composed somewhere other than ResultsDirectoryFor or "
-            + "the .Produces promises — route it through ResultsDirectoryFor instead (#339)");
-
-        // `stray` alone dedups by SHAPE, not by count: a second, hand-rolled
-        // `TestResultsDirectory / project.Name` planted anywhere else `project` is in scope reads as
-        // an "allowed" shape too, so it would slip past the check above unflagged — exactly the
-        // fourth-derivation regression this test exists to catch, just spelled identically in shape
-        // to one of the three legitimate ones instead of differently (code-review finding, #339).
-        // Each allowed shape is expected exactly once, so the total count is asserted too.
-        compositions.Count.ShouldBe(
-            allowedShapes.Length,
-            $"found {compositions.Count} TestResultsDirectory composition(s), expected exactly "
-            + $"{allowedShapes.Length} (one per allowed shape) — compositions: {string.Join(" | ", compositions)}");
-    }
-
-    [Fact]
-    public void Test_Target_Should_Promise_Its_Artifacts_Recursively()
-    {
-        // Each test project writes into its own test-results/<project>/ subdirectory since #256, so
-        // the reports sit one level below where a flat `*.trx` glob looks.
-        //
-        // Nothing resolves these globs at runtime — AutoGenerate is false, so no workflow is
-        // generated from them, and all three workflows upload `path: test-results` wholesale. What
-        // a .Produces line does here is describe the shape on disk, and that is the entire reason
-        // to keep it honest: a promise still describing a flat layout the build no longer writes is
-        // the declared-but-untrue shape this file exists to catch, one file over from #231's.
-        var build = WorkflowSource.BuildScript;
-
-        // Shouldly prints the collection on failure, so this names the offending glob.
-        var flat = PromisedGlobs(build)
-            .Where(glob => !glob.StartsWith("**/", StringComparison.Ordinal))
-            .ToList();
-
-        flat.ShouldBeEmpty();
+        // The run, the report guard and the summary must agree on the path (#339), so ResultsFor is
+        // the only place that composes it.
+        Regex.Matches(WorkflowSource.BuildScript, @"Path\.Combine\(TestResults\b").Count.ShouldBe(1);
     }
 
     [Fact]
@@ -791,7 +562,7 @@ public class TestReportingTests
     public void No_TestResults_Upload_Should_Point_At_A_Path_The_Build_No_Longer_Fills()
     {
         // Until #231 the per-assembly logs landed in <project>/bin/<cfg>/<tfm>/TestResults/, and
-        // ci.yml and continuous.yml globbed for them there because Nuke's test-results/ was never
+        // ci.yml and continuous.yml globbed for them there because the build's test-results/ was never
         // created. --results-directory moved them, so that glob now matches nothing on every run —
         // the same declared-and-inert shape this issue exists to remove, just one file over. Every
         // target that tests routes through Test, so there is no run in which it could match again.

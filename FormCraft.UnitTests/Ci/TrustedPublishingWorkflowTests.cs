@@ -185,10 +185,8 @@ public class TrustedPublishingWorkflowTests
         // #226. A guard on the *trigger* and a guard on a *secret* fail in opposite directions.
         // `release_created == false` means nothing was meant to publish, so a skip is correct.
         // An empty NUGET_USER means a release *was* meant to publish and could not — and skipping
-        // the login there leaves steps.login.outputs.NUGET_API_KEY empty, which gates Nuke's
-        // Publish off while release-please has already cut the tag, the changelog and the GitHub
-        // Release. The run is then GREEN on a version that never reached nuget.org, on a path this
-        // repo exercises a handful of times a year. So the secret must fail the job, not skip it.
+        // the login there would hide it until the push, after release-please has already cut the tag,
+        // the changelog and the GitHub Release. So the secret must fail the job, not skip it.
         //
         // Asserted on the `if:` alone: `with: user: ${{ env.NUGET_USER }}` is the legitimate read.
         var condition = StepCondition("release-please.yml", "nupkg", "login");
@@ -232,31 +230,25 @@ public class TrustedPublishingWorkflowTests
     }
 
     [Fact]
-    public void BuildScript_Should_Not_Import_The_LongLived_NuGetApiKey_Secret()
+    public void BuildScript_Should_Fail_To_Publish_Without_A_Key_Or_A_Version_Tag()
     {
-        // The key arrives as a step output now, not as an imported secret.
-        WorkflowSource.BuildScript.ShouldNotContain("ImportSecrets");
-    }
-
-    [Fact]
-    public void BuildScript_Should_Keep_The_Continuous_Workflow_HandMaintained()
-    {
-        // The [GitHubActions] attribute is the only in-repo declaration of continuous.yml's shape.
-        // Flipping this to true regenerates the file — and a stale attribute would reinstate the
-        // tag-triggered publish path that #197 deliberately removed. The wipe lands on the next
-        // ./build.cmd, long after the edit, so assert the flag itself rather than trusting the
-        // tests to run after a regeneration.
-        WorkflowSource.BuildScript.ShouldContain("AutoGenerate = false");
-    }
-
-    [Fact]
-    public void BuildScript_Should_Gate_Publishing_On_A_Version_Tag()
-    {
-        // release-please.yml leaves NUGET_API_KEY empty on a dry run, but a skipped step yields an
-        // empty string rather than an unset variable — so this static gate, not the emptiness of
-        // the key, is what keeps a non-release run from reaching DotNetNuGetPush.
+        // Failing, not skipping: a publish that sends nothing must never be green (#226).
         var build = WorkflowSource.BuildScript;
-        build.ShouldMatch(@"OnlyWhenStatic\(\(\) => IsOnVersionTag\(\)\)");
-        build.ShouldMatch(@"OnlyWhenStatic\(\(\) => IsServerBuild\)");
+
+        build.ShouldMatch(@"GetEnvironmentVariable\(""NUGET_API_KEY""\)\)\)\s*return new CheckFailed\(");
+        build.ShouldMatch(@"Any\(BuildVersioning\.IsVersionTag\)\)\s*return new CheckFailed\(");
+        build.IndexOf("BuildVersioning.IsVersionTag", StringComparison.Ordinal)
+            .ShouldBeLessThan(build.IndexOf("DotNet.NuGetPush", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Only_A_Created_Release_Should_Reach_The_Publish_Target()
+    {
+        var publishing = WorkflowSource.Matching(@"dotnet run build\.cs --[^\n]*\bpublish\b");
+        publishing.ShouldBe(["release-please.yml"]);
+
+        var job = JobOf("release-please.yml", "nupkg");
+        WorkflowSource.TryStepNamed(job, "Run: publish", "nupkg")!
+            .ShouldContain("if: ${{ needs.release-please.outputs.release_created == 'true' }}");
     }
 }

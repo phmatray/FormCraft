@@ -142,7 +142,7 @@ The full convention is `<type>(<scope>): <subject> (#<issue>)`.
 
 - **Do not hand-edit `CHANGELOG.md`**, and do not add an entry for your change — your PR title is the
   entry.
-- Nothing in the build generates it either. git-cliff, `cliff.toml`, the Nuke `GenerateChangelog`
+- Nothing in the build generates it either. git-cliff, `cliff.toml`, the old `GenerateChangelog`
   target and the changelog pre-commit hook were all removed: with release-please owning the file, a
   second generator would rewrite it out from under the open release PR.
 

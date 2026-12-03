@@ -33,38 +33,22 @@ jobs:
       - name: 'Setup: .NET SDK'
         uses: actions/setup-dotnet@v6
         with:
-          # SDK 11 builds everything; 10 is there to run the net10.0 tests and build project.
+          # SDK 11 builds everything; 10 is there to run the net10.0 tests.
           dotnet-version: |
             10.0.x
             11.0.x
-      - name: 'Cache: .nuke/temp, ~/.nuget/packages'
+      - name: 'Cache: ~/.nuget/packages'
         uses: actions/cache@v6
         with:
-          path: |
-            .nuke/temp
-            ~/.nuget/packages
-          key: ${{ runner.os }}-${{ hashFiles('global.json', '**/*.csproj') }}
-      # `Pack`, not `Continuous`. Both run Test then Pack, but `Continuous` additionally
-      # `.Triggers(PublishIfNeeded)`, whose only guard is OnlyWhenStatic(IsOnVersionTag() &&
-      # IsServerBuild) — it does NOT check whether a key exists. That guard is satisfied whenever the
-      # checked-out commit happens to carry a v* tag, which is not hypothetical here: `origin/main`
-      # IS the v3.1.0 commit, and after each release the tagged commit sits on `dev` too. This
-      # workflow mints no key, so reaching Publish would hard-fail on its Requires(NuGetApiKey) and
-      # redden a default branch. Invoking `Pack` removes the publish path from this workflow
-      # entirely rather than relying on it never being reached.
-      #
-      # Publishing lives solely in release-please.yml's `nupkg` job, which checks out the tag on
-      # purpose and mints a short-lived key alongside it.
-      - name: 'Run: Pack'
-        run: ./build.cmd Pack
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-${{ hashFiles('global.json', '**/*.csproj', 'Directory.Packages.props') }}
+      # `pack` has no path to `publish`: only release-please.yml's `nupkg` job runs that target.
+      - name: 'Run: pack'
+        run: dotnet run build.cs -- pack
       # See ci.yml's copy of this step for the full rationale (#225, #231). Two things matter here:
-      # `if: always()` — without it a failed `Run: Pack` skips this step and the only record of which
+      # `if: always()` — without it a failed `Run: pack` skips this step and the only record of which
       # tests failed dies with the runner — and `test-results`, which since #231 is a directory the
-      # build genuinely fills. It did not used to be: under the old VSTest bridge MTP ignored the
-      # results-directory/logger properties Build.cs set (warning MTP0001), which is why this step,
-      # the oldest of the three, had never once produced a non-empty artifact.
+      # build genuinely fills.
       - name: 'Publish: test-results'
         if: always()
         uses: actions/upload-artifact@v7
