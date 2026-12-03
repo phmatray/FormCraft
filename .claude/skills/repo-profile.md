@@ -100,7 +100,7 @@
      is deliberately unset, so `IDE*` analyzers never run during a build; before #301 that meant
      nothing anywhere read those severities and 574 violations had accumulated across 201 files.
 - ⚠️ **`dotnet format` corrupts multi-targeted files when *applying*.** `FormCraft` is
-  `net8.0;net10.0;net11.0`, so a fix can be applied once per TFM and land as a literal
+  `net10.0;net11.0`, so a fix can be applied once per TFM and land as a literal
   `<<<<<<< TODO: Unmerged change from project 'FormCraft(net10.0)'` conflict block **written into the
   `.cs` file** (measured in #301 on `FieldRendererBase.cs`; the result does not compile). Verify mode
   never writes, so CI is unaffected. **The guard is `FormCraft.UnitTests/Ci/ConflictMarkerTests`**
@@ -109,7 +109,7 @@
   quick diagnostic right after an apply run, but the test is what actually enforces this.
 - **Prerequisites / caveats:**
   - `global.json` pins SDK `11.0.100` with `rollForward: latestFeature`, and opts `dotnet test` in to native MTP mode (#371).
-  - Multi-target `net8.0;net10.0;net11.0` — a build error can be TFM-specific; read which TFM the error names.
+  - Multi-target `net10.0;net11.0` — a build error can be TFM-specific; read which TFM the error names.
     The **test** projects target `net10.0;net11.0`, so each has one host binary per TFM under
     `bin/<cfg>/<tfm>/`: pick the one you mean in the path above.
   - `build.cs` (Isotope): `dotnet run build.cs -- <target>` (`restore`, `compile`, `format`, `test`,

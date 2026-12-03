@@ -38,7 +38,7 @@ dotnet format FormCraft.sln style        # ...or the IDE* code-style rules only
   every incremental build would pay for the analyzer pass. The `Format` CI step is where regression
   is caught.
 - ⚠️ **`dotnet format` can corrupt multi-targeted files when it *applies* fixes.** `FormCraft` is
-  `net8.0;net10.0;net11.0`, and a fix applied once per TFM can land as a literal
+  `net10.0;net11.0`, and a fix applied once per TFM can land as a literal
   `<<<<<<< TODO: Unmerged change from project 'FormCraft(net10.0)'` conflict block **written into
   the `.cs` file** — code that does not compile (measured in #301 on `FieldRendererBase.cs`).
   Verify mode never writes, so CI is safe. **The guard is `FormCraft.UnitTests/Ci/ConflictMarkerTests`**
@@ -168,13 +168,13 @@ build.cs                        # Isotope build; build/ holds its README and the
 ```
 
 ### Target Frameworks
-- **net8.0**, **net10.0** and **net11.0** — built with the .NET 11 SDK. All three shipping projects
+- **net10.0** and **net11.0** — built with the .NET 11 SDK. The three shipping projects
   (`FormCraft`, `FormCraft.ForMudBlazor`, `FormCraft.ForFluentUI`) declare
-  `<TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>`; the test projects run on
+  `<TargetFrameworks>net10.0;net11.0</TargetFrameworks>`; the test projects run on
   `net10.0` and `net11.0`; the demo app is `net10.0` only.
-  ⛔ There is **no net9.0 target** — this file claimed one until #285. The csproj files are the
+  ⛔ net8.0 was dropped in 5.0.0. There is **no net9.0 target** — this file claimed one until #285. The csproj files are the
   authority here, so verify against them before re-adding a framework to this list; a demo page
-  advertising `net8.0 · net10.0 · net11.0` is correct, not stale.
+  advertising `net10.0 · net11.0` is correct, not stale.
 
 ### Core Design Patterns
 
