@@ -24,7 +24,7 @@ dotnet build /p:TreatWarningsAsErrors=true
 ### Code style (`.editorconfig`) — enforced in CI, not in the build
 
 ```bash
-./build.sh Format                        # the CI gate: verify only, fails on any diff
+dotnet run build.cs -- format            # the CI gate: verify only, fails on any diff
 dotnet format FormCraft.sln              # apply the fixes
 dotnet format FormCraft.sln whitespace   # or scope it: whitespace only
 dotnet format FormCraft.sln style        # ...or the IDE* code-style rules only
@@ -47,7 +47,7 @@ dotnet format FormCraft.sln style        # ...or the IDE* code-style rules only
   quick diagnostic right after an apply run, but the test is what actually enforces this.
 - ⚠️ **One `dotnet format` run does not always reach a fixpoint.** Measured in #301: after formatting
   a `field`-keyword property, verify still reported three `WHITESPACE` diagnostics on it, and a
-  second run cleared them. If `./build.sh Format` fails right after you formatted, run the formatter
+  second run cleared them. If the `format` target fails right after you formatted, run the formatter
   again before assuming the gate is wrong.
 - **`IDE0032` now rewrites a private backing field into C# 14's `field` keyword.** Value-identical,
   but it silently deletes the XML docs that lived on the field — which on
@@ -127,23 +127,13 @@ dotnet run
 # Navigate to https://localhost:5001 (or http://localhost:5000)
 ```
 
-### NUKE Build System
-The project uses NUKE for sophisticated build automation:
+### Build (`build.cs`)
+CI runs `build.cs`, an [Isotope](https://github.com/Atypical-Consulting/Isotope) build:
 ```bash
-# Run full build pipeline (macOS/Linux)
-./build.sh
-
-# Run full build pipeline (Windows)
-./build.ps1
-
-# Available NUKE targets:
-# - Clean: Cleans build outputs
-# - Restore: Restores NuGet packages
-# - Compile: Builds the solution
-# - Test: Runs all unit tests
-# - Pack: Creates NuGet packages
-# - Continuous: Test + Pack, then PublishIfNeeded (publishes only when a version tag is checked out)
-#
+dotnet run build.cs                  # list the targets
+dotnet run build.cs -- test          # restore, compile, test
+dotnet run build.cs -- pack          # the same, then the NuGet packages
+# `publish` sends them to nuget.org. Only the release workflow runs it.
 # There is no changelog target: CHANGELOG.md is generated and owned by release-please.
 ```
 
@@ -174,7 +164,7 @@ FormCraft.ForMudBlazor/         # MudBlazor UI implementation
 FormCraft.DemoBlazorApp/        # Interactive demo application
 FormCraft.UnitTests/            # Core library test suite (560+ tests)
 FormCraft.ForMudBlazor.UnitTests/ # MudBlazor integration tests (47 tests)
-build/                          # NUKE build automation
+build.cs                        # Isotope build; build/ holds its README and the version-tag rule
 ```
 
 ### Target Frameworks

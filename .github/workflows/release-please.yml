@@ -12,7 +12,7 @@ name: release-please
 #   2. The version is written into NO file. FormCraft's version comes from MinVer, which reads the
 #      git tag release-please creates — so the tag is the single source of truth. The other repos
 #      have release-please rewrite a <Version> element in Directory.Build.props; here that element
-#      would be inert, because MinVer's targets override any version passed in (see build/Build.cs).
+#      would be inert, because MinVer's targets override any version passed in (see build.cs).
 #      This is why release-please-config.json has no `extra-files`; the reason is recorded there too.
 #
 # Publishing lives in the `nupkg` job of THIS workflow rather than in a tag-triggered workflow, and
@@ -27,7 +27,7 @@ on:
   #
   # ⚠️ This is NOT an unconditional dry-run. In the ordinary case — no merged release PR waiting to
   # be processed — release-please only refreshes the release PR, `release_created` stays false, and
-  # the job runs `./build.cmd Pack`, a target with no path to `Publish` at all (#221). But if a
+  # the job runs `dotnet run build.cs -- pack`, which has no path to `publish` at all (#221). But if a
   # release PR has already been merged and its own run did not complete, a dispatch will legitimately
   # finish the job: create the tag and the Release, set `release_created` to true, and publish. That
   # is the intended recovery path; just do not click it expecting a guaranteed no-op.
@@ -70,20 +70,16 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Packs and publishes both packages for the release the job above just tagged. Deliberately thin:
-  # because it checks out the tag, Nuke's PublishIfNeeded gate — OnlyWhenStatic(IsOnVersionTag() &&
-  # IsServerBuild) — is already satisfied, so `./build.cmd Continuous` publishes exactly as it did
-  # from the old tag-triggered workflow and build/Build.cs needs no change at all.
+  # Packs and publishes the packages for the release the job above just tagged. It checks out the tag,
+  # which the `publish` target of build.cs requires.
   #
   # Safety properties this job depends on:
   #   - No publish path may ever run on `pull_request`. This workflow has no pull_request trigger,
   #     and a fork could not obtain this repository's OIDC token anyway — minting a key on a PR
   #     would be both pointless and a hard failure.
-  #   - A run that only refreshes the release PR invokes `./build.cmd Pack`, a target that has no
-  #     path to `Publish` — it builds and packs and sends nothing to nuget.org. This is structural,
-  #     not a gate: `Continuous` (which triggers PublishIfNeeded) is invoked ONLY on the
-  #     `release_created == 'true'` branch (#221). See the `workflow_dispatch` note above for the one
-  #     case where a manual run legitimately does publish.
+  #   - A run that creates no release runs `pack`, which sends nothing to nuget.org. `publish` runs ONLY
+  #     on the `release_created == 'true'` branch (#221). See the `workflow_dispatch` note above for the
+  #     one case where a manual run legitimately does publish.
   #   - The tag and the GitHub Release are created BEFORE this job builds anything. If this job
   #     fails, the release exists with no packages attached. Recover with **Re-run failed jobs** —
   #     "Re-run all jobs" re-runs release-please, which now sees the release already created,
@@ -93,7 +89,7 @@ jobs:
   #     file (release-please.yml — it named continuous.yml until this change), plus the NUGET_USER
   #     secret holding the nuget.org profile name.
   #     ⚠️ FormCraft.ForFluentUI is NEW as of #260 and has never been published, so it has no policy
-  #     until someone creates one. `Publish` globs artifacts/*.nupkg and will pick it up, and
+  #     until someone creates one. `publish` sends artifacts/*.nupkg and will pick it up, and
   #     `--skip-duplicate` does NOT cover a 403 — an unregistered package id fails the push. That
   #     failure lands in the worst possible position (see the bullet above: the tag and GitHub
   #     Release already exist). Create the policy BEFORE the first release that includes it. A new
@@ -123,27 +119,23 @@ jobs:
       - name: 'Setup: .NET SDK'
         uses: actions/setup-dotnet@v6
         with:
-          # SDK 11 builds everything; 10 is there to run the net10.0 tests and build project.
+          # SDK 11 builds everything; 10 is there to run the net10.0 tests.
           dotnet-version: |
             10.0.x
             11.0.x
 
       # Trusted Publishing: exchanges the OIDC token for a NuGet key valid ~1 hour, so no long-lived
-      # secret is stored. Nuke reads it from the NUGET_API_KEY environment variable exactly as
-      # before, so build/Build.cs is unchanged — it neither knows nor cares that the key expires.
-      # Kept adjacent to the run step below so the ~1h key cannot expire before it is used.
+      # secret is stored. Kept next to the run step below so the key cannot expire before it is used.
       #
       # Gated on `release_created` ONLY, and deliberately NOT on `env.NUGET_USER != ''` (#226).
       # Those two guards fail in opposite directions. `release_created == false` means nothing was
       # meant to publish, so skipping is correct. A missing NUGET_USER means a release WAS meant to
-      # publish and could not — and skipping there would leave the key output empty, gate Nuke's
-      # Publish off, and still report this run green, on a version whose tag, changelog and GitHub
-      # Release already exist. Silently released-but-unpublished is the worst outcome for a path
+      # publish and could not, on a version whose tag, changelog and GitHub Release already exist.
+      # Silently released-but-unpublished is the worst outcome for a path
       # exercised a handful of times a year, so a missing secret must fail this step instead.
       # The dry-run ergonomics a NUGET_USER guard would buy are already bought by `release_created`,
       # which is false on every workflow_dispatch that has no merged release PR to finish.
-      # Failing after the tag exists is safe: Publish uses --skip-duplicate (EnableSkipDuplicate in
-      # build/Build.cs), so re-running this job once the secret is restored is idempotent.
+      # Failing after the tag exists is safe: publish uses --skip-duplicate, so re-running this job once the secret is restored is idempotent.
       # ⛔ Do not "simplify" the NUGET_USER clause back in — pinned by
       # TrustedPublishingWorkflowTests.ReleaseWorkflow_Should_Not_Gate_The_Login_On_The_NuGetUser_Secret.
       - name: NuGet login (OIDC -> short-lived key)
@@ -153,45 +145,21 @@ jobs:
         with:
           user: ${{ env.NUGET_USER }}
 
-      # The run step is split in two on `release_created`, and the split is the guarantee (#221).
-      #
-      # A non-releasing run invokes `Pack`, a target that has no path to `Publish` at all — the same
-      # reason continuous.yml invokes `Pack` rather than `Continuous`. Previously a single
-      # unconditional `./build.cmd Continuous` ran on every invocation, and `Continuous` triggers
-      # `PublishIfNeeded`, so nothing structural stopped a dispatch from reaching the publish target:
-      # safety rested entirely on PublishIfNeeded's `OnlyWhenStatic(IsOnVersionTag() && IsServerBuild)`
-      # gate holding. That gate is real, but it is a runtime check on the tag rather than an absence
-      # of the code path, and `origin/main` IS the v3.1.0 commit — so a dispatch that happened to
-      # check out a tagged commit satisfied it. One target that cannot publish is a stronger claim
-      # than one that is expected not to.
-      #
-      # The two conditions are exhaustive and mutually exclusive, so exactly one step runs on every
-      # invocation and the job can never silently do neither.
-      #
-      # ⛔ The publishing step below is byte-identical to the step this replaced, apart from its `if:`
-      # — the real release path is deliberately unchanged.
-      - name: 'Run: Pack (no release — cannot publish)'
+      # Split in two on `release_created`, and the split is the guarantee (#221): a run that creates no
+      # release runs `pack`, a target with no path to `publish`. Exactly one of the two steps runs.
+      - name: 'Run: pack (no release, cannot publish)'
         if: ${{ needs.release-please.outputs.release_created != 'true' }}
-        run: ./build.cmd Pack
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: dotnet run build.cs -- pack
 
-      # Test, Pack, then PublishIfNeeded -> Publish.
-      # `dotnet nuget push` runs with --skip-duplicate (EnableSkipDuplicate in build/Build.cs), so
-      # re-running a release is idempotent.
-      - name: 'Run: Continuous'
+      # Test, pack, then publish. `dotnet nuget push` runs with --skip-duplicate, so re-running a
+      # release is safe.
+      - name: 'Run: publish'
         if: ${{ needs.release-please.outputs.release_created == 'true' }}
-        run: ./build.cmd Continuous
+        run: dotnet run build.cs -- publish
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # See ci.yml's copy of this step for the full rationale (#225, #231). This is the copy #225
-      # deliberately left alone — its Global Constraints forbade touching this file — so it was left
-      # uploading a `test-results` directory that Build.cs never created: running on `if: always()`
-      # and faithfully producing nothing. #231 fixed the emitting end rather than the path, so this
-      # step became correct without moving; `if-no-files-found: ignore` is what it was still missing,
-      # and it matters most here, where the publish job can fail long before Test.
+      # See ci.yml's copy of this step for the full rationale (#225, #231).
       - name: 'Publish: test-results'
         if: always()
         uses: actions/upload-artifact@v7

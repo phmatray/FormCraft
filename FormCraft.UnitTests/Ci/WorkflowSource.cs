@@ -63,12 +63,12 @@ internal static class WorkflowSource
     private static readonly ConcurrentDictionary<string, string> StrippedCache = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// <c>build/Build.cs</c>, comment-stripped and cached — the text every <c>Build.cs</c> claim in
+    /// <c>build.cs</c>, comment-stripped and cached — the text every <c>build.cs</c> claim in
     /// either suite reads. Shared rather than copied: both suites had a byte-identical private
     /// helper for this, which is the duplication class #255 exists to remove.
     /// </summary>
     internal static string BuildScript { get; } =
-        WithoutComments(File.ReadAllText(Path.Combine(RepoRoot, "build", "Build.cs")), "//");
+        WithoutComments(File.ReadAllText(Path.Combine(RepoRoot, "build.cs")), "//");
 
     /// <summary>
     /// Drops whole-line comments so a "not referenced" assertion fires on wiring rather than on
@@ -117,7 +117,7 @@ internal static class WorkflowSource
     /// <para>
     /// ⚠️ Comments are stripped <em>before</em> the split, not after. These files discuss their own
     /// wiring at length — <c>release-please.yml</c>'s non-publishing job carries a comment block
-    /// mentioning <c>./build.cmd Pack</c> — so splitting raw text would let a commented-out
+    /// mentioning <c>dotnet run build.cs -- pack</c> — so splitting raw text would let a commented-out
     /// invocation mark a job as one that runs the build.
     /// </para>
     /// </remarks>

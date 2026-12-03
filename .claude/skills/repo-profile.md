@@ -83,14 +83,14 @@
     filter to **all three** assemblies: the aggregate reads `Test run summary: Failed!`, `total: 6`,
     `error: 2`, and the two other assemblies each report `Zero tests ran` — **exit `8`**.
   - **Scope:** this is *within-task* iteration only. It does **not** replace the *CI gates* below —
-    `./build.cmd Test` stays the pre-merge gate and still runs everything: **~1,700 tests** across
+    `dotnet run build.cs -- test` stays the pre-merge gate and still runs everything: **~1,700 tests** across
     the three projects. Bare `dotnet test -c Release` runs the same three suites and prints **one
     aggregate** `Test run summary` block naming all three assemblies, then the combined counts
     (measured: `total: 1685`, `succeeded: 1684`, `skipped: 1`, exit `0`). (Approximate on purpose —
     the exact total drifts with every merge.) Filter to iterate; run one of these before you claim
     done.
 - **Format/lint apply:** `dotnet format FormCraft.sln` (or `whitespace` / `style` to scope it)
-- **Format/lint verify (the gate):** `./build.sh Format` — a Nuke target wrapping
+- **Format/lint verify (the gate):** `dotnet run build.cs -- format`, which wraps
   `dotnet format FormCraft.sln --verify-no-changes`, run by `ci.yml` **before** `Test` (#301).
   There are now **two** independent gates:
   1. **The build** — `Directory.Build.props` sets `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`
@@ -112,21 +112,17 @@
   - Multi-target `net8.0;net10.0;net11.0` — a build error can be TFM-specific; read which TFM the error names.
     The **test** projects target `net10.0;net11.0`, so each has one host binary per TFM under
     `bin/<cfg>/<tfm>/`: pick the one you mean in the path above.
-  - Nuke wrapper: `./build.sh` / `./build.cmd <Target>` (`Clean`, `Restore`, `Compile`, `Test`, `Pack`,
-    `Continuous`). `Test` is `DependsOn(Compile)` with `--no-build --no-restore`.
+  - `build.cs` (Isotope): `dotnet run build.cs -- <target>` (`restore`, `compile`, `format`, `test`,
+    `pack`, `publish`).
 
 ## CI gates (the exact commands CI fails on — satisfy these locally before ready/merge)
-- `./build.cmd Format` — `.github/workflows/ci.yml`, run **before** `Test` since #301. Verifies
+- `dotnet run build.cs -- format` — `.github/workflows/ci.yml`, run **before** `test` since #301. Verifies
   `dotnet format --verify-no-changes` is clean; fails on any diff.
-- `./build.cmd Test` — `.github/workflows/ci.yml` (Compile then Test, Release config)
-- `./build.cmd Pack` — `.github/workflows/continuous.yml` (`Pack` is `DependsOn(Test)`). Since #197
-  this workflow builds/tests/packs only: no `tags:` trigger, no key, and it invokes `Pack` rather
-  than `Continuous` precisely so it never reaches `PublishIfNeeded` — that target's only guard is
-  `IsOnVersionTag() && IsServerBuild`, which would be satisfied on any tagged commit (`origin/main`
-  *is* the `v3.1.0` commit) and would then hard-fail on `Publish`'s `Requires(NuGetApiKey)`.
-- **`pr-title-lint.yml`** — `amannn/action-semantic-pull-request` on `pull_request_target`. The PR
+- `dotnet run build.cs -- test` — `.github/workflows/ci.yml` (Release config)
+- `dotnet run build.cs -- pack` — `.github/workflows/continuous.yml`. It has no path to `publish`.
+- **`pr-title-lint.yml`** — `amannn/action-semantic-pull-request` on `pull_request`. The PR
   title **must** be a Conventional Commit. Skipped on drafts, and re-evaluated on `ready_for_review`.
-- Locally equivalent: `./build.sh Format` && `dotnet build -c Release` && `dotnet test -c Release`.
+- Locally equivalent: `dotnet run build.cs -- format` && `dotnet build -c Release` && `dotnet test -c Release`.
 - **No branch protection** (`required_status_checks` is `enforcement_level: off`) — CI is advisory at
   the API level, so read the run result yourself.
 - `release-please.yml` is not a PR gate: it runs on push to `dev` and on `workflow_dispatch`.

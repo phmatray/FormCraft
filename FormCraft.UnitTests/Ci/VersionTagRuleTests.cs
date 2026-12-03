@@ -7,16 +7,14 @@ namespace FormCraft.UnitTests.Ci;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>BuildVersioning.IsVersionTag</c> is the static gate behind Nuke's <c>PublishIfNeeded</c>
-/// (<c>OnlyWhenStatic(() =&gt; IsOnVersionTag())</c>). It runs a handful of times a year, on the one
+/// <c>BuildVersioning.IsVersionTag</c> is the gate in front of the push in <c>build.cs</c>. It runs a handful of times a year, on the one
 /// path where being wrong is expensive in both directions: too strict and a release publishes
 /// nothing while reporting green; too loose and a stray tag pushes to nuget.org, which delists but
 /// never deletes.
 /// </para>
 /// <para>
-/// The source lives in <c>build/BuildVersioning.cs</c> and is <b>linked</b> into this project rather
-/// than referenced, deliberately: a <c>ProjectReference</c> to <c>_build.csproj</c> would pull Nuke
-/// and its whole dependency graph into the library test assemblies.
+/// The source lives in <c>build/BuildVersioning.cs</c>. <c>build.cs</c> includes it and this project
+/// links it.
 /// </para>
 /// </remarks>
 public class VersionTagRuleTests
