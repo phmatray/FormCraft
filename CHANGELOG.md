@@ -8,6 +8,17 @@ All notable changes to this project will be documented in this file.
   release's section here when it opens the release PR.
 -->
 
+## [5.0.0](https://github.com/phmatray/FormCraft/compare/v4.1.0...v5.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* LovBuilder.WithKey(Expression<...>) and WithDisplay(Expression<...>) are removed. Pass a lambda, or call .Compile() on an Expression you already hold.
+
+### Features
+
+* drop .NET 8 support ([#508](https://github.com/phmatray/FormCraft/issues/508)) ([bbd129e](https://github.com/phmatray/FormCraft/commit/bbd129e9781df50a8c2ed5bf079312229e432387))
+
 ## [4.1.0](https://github.com/phmatray/FormCraft/compare/v4.0.0...v4.1.0) (2026-12-03)
 
 
