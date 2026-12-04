@@ -5,7 +5,7 @@ namespace FormCraft.UnitTests.Ci;
 /// </summary>
 /// <remarks>
 /// <c>dotnet format</c> in apply mode computes a fix once per target framework, and on this repo's
-/// multi-targeted projects (<c>net8.0;net10.0</c>) a disagreement between the two can be written as
+/// multi-targeted projects (<c>net10.0;net11.0</c>) a disagreement between the two can be written as
 /// a literal <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> conflict block into the <c>.cs</c> file instead of
 /// failing — a file that then does not compile (<c>CS8300</c>, measured in #301 on
 /// <c>FieldRendererBase.cs</c> and again in #307 on two <c>FormCraft.ForFluentUI</c> files). Verify
