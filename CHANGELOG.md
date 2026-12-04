@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 
 ### ⚠ BREAKING CHANGES
 
+* FormCraft no longer supports .NET 8. Move to .NET 10 or later, or stay on FormCraft 4.1.0.
 * LovBuilder.WithKey(Expression<...>) and WithDisplay(Expression<...>) are removed. Pass a lambda, or call .Compile() on an Expression you already hold.
 
 ### Features
