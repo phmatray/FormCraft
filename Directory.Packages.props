@@ -7,7 +7,7 @@
     <!-- Epinglee directement : bunit tire AngleSharp 1.4.0, vulnerable (GHSA-pgww-w46g-26qg). -->
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
     <!-- UI Framework packages -->
-    <PackageVersion Include="MudBlazor" Version="9.14.0" />
+    <PackageVersion Include="MudBlazor" Version="9.16.0" />
     <!--
       Fluent UI Blazor v5 is still an RC (#260). v4 loses support in November 2026 and v5 renamed
       most of the input surface, so the adapter targets v5 directly rather than being born
@@ -26,8 +26,8 @@
     </PackageVersion>
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <!-- Development tools -->
-    <PackageVersion Include="Isotope" Version="0.3.0" />
-    <PackageVersion Include="Isotope.DotNet" Version="0.3.0" />
+    <PackageVersion Include="Isotope" Version="0.3.1" />
+    <PackageVersion Include="Isotope.DotNet" Version="0.3.1" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <!-- Code quality -->
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
