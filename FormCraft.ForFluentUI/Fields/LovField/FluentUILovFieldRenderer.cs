@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForFluentUI;
 
 /// <summary>
@@ -13,6 +15,7 @@ public class FluentUILovFieldRenderer : FieldRendererBase
         => field.AdditionalAttributes.ContainsKey("LovConfiguration");
 
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     protected override Type ResolveComponentType<TModel>(IFieldRenderContext<TModel> context)
     {
         // The component takes <TModel, TValue, TKey, TItem>. TValue is the field's bound type

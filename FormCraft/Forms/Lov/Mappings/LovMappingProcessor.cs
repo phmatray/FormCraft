@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
 
 namespace FormCraft;
@@ -148,6 +149,7 @@ public class LovMappingProcessor : ILovMappingProcessor
     }
 
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("Trimming", "IL2090", Justification = AotWarnings.WarnedAtRegistration)]
     public void ClearMappings<TModel>(
         TModel model,
         IReadOnlyList<ILovFieldMapping> mappings)
@@ -185,6 +187,7 @@ public class LovMappingProcessor : ILovMappingProcessor
         }
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = AotWarnings.WarnedAtRegistration)]
     private static object? GetDefaultValue(Type type)
     {
         if (type.IsValueType)

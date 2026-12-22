@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForMudBlazor;
 
 /// <summary>
@@ -17,6 +19,8 @@ public class MudBlazorLovFieldRenderer : FieldRendererBase
     }
 
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("Trimming", "IL2055", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     protected override Type ResolveComponentType<TModel>(IFieldRenderContext<TModel> context)
     {
         // The component takes <TModel, TValue, TKey, TItem>. TValue is the field's bound type

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -29,6 +30,8 @@ public static class ServiceCollectionExtensions
         /// <item>Built-in field renderers for common types</item>
         /// </list>
         /// </remarks>
+        [RequiresUnreferencedCode(AotWarnings.Rendering)]
+        [RequiresDynamicCode(AotWarnings.Rendering)]
         public IServiceCollection AddFormCraft()
         {
             // Register field renderer service

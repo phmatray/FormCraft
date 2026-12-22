@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
@@ -68,6 +69,8 @@ public static class AutoFormBuilderExtensions
         ///     .Build();
         /// </code>
         /// </example>
+        [RequiresUnreferencedCode(AotWarnings.Rendering)]
+        [RequiresDynamicCode(AotWarnings.Rendering)]
         public FormBuilder<TModel> AddFieldsAuto(Action<AutoFieldsOptions<TModel>>? configure = null)
         {
             var options = new AutoFieldsOptions<TModel>();
@@ -235,8 +238,9 @@ public static class AutoFormBuilderExtensions
     {
         var optionsList = new List<SelectOption<TValue>>();
 
-        foreach (var value in Enum.GetValues(enumType))
+        foreach (var raw in Enum.GetValuesAsUnderlyingType(enumType))
         {
+            var value = Enum.ToObject(enumType, raw);
             optionsList.Add(new SelectOption<TValue>((TValue)value, Humanize(value.ToString()!)));
         }
 

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using FormCraft.Diagnostics;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -193,6 +194,7 @@ public partial class FormCraftComponent<TModel> where TModel : new()
     /// added by hand. See the "How It Works" section in <c>docs/security.md</c> for the expected
     /// property path format.
     /// </exception>
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = AotWarnings.WarnedAtRegistration)]
     public IReadOnlyDictionary<string, string?> GetEncryptedFieldValues() =>
         SecurityEnforcer.EncryptConfiguredFields(Model, Configuration?.Security);
 

@@ -1,0 +1,5 @@
+# Local CI with nektos/act (ADR 0038). Build the image once, then run a workflow:
+#   docker build -t formcraft-act .github/act
+#   act pull_request -e .github/act/pull_request.json -W .github/workflows/ci.yml
+-P ubuntu-latest=formcraft-act
+--pull=false

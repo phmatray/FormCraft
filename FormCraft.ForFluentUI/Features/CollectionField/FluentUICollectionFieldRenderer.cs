@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace FormCraft.ForFluentUI;
@@ -18,6 +19,8 @@ public static class FluentUICollectionFieldRenderer
     /// <param name="collectionFieldConfig">The collection field configuration.</param>
     /// <param name="onCollectionChanged">Callback invoked when the collection changes.</param>
     /// <returns>A fragment that renders the collection field.</returns>
+    [UnconditionalSuppressMessage("Trimming", "IL2076", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     public static RenderFragment Render<TModel>(
         TModel model,
         ICollectionFieldConfigurationBase collectionFieldConfig,

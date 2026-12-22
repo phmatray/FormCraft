@@ -9,6 +9,9 @@ riderModule.iml
 /artifacts/
 /test-results/
 
+# Local CI secrets (local-ci / act)
+.secrets
+
 # Agent worktrees
 .claude/worktrees/
 .worktrees/

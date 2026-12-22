@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace FormCraft.ForMudBlazor;
@@ -9,6 +10,7 @@ namespace FormCraft.ForMudBlazor;
 public class MudBlazorRatingRenderer : CustomFieldRendererBase<int>
 {
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     public override RenderFragment Render(IFieldRenderContext context)
     {
         return builder =>

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FormCraft.ForMudBlazor.Extensions;
@@ -37,6 +38,8 @@ public static class ServiceCollectionExtensions
         /// builder.Services.AddFormCraftMudBlazor();
         /// </code>
         /// </example>
+        [RequiresUnreferencedCode(AotWarnings.Rendering)]
+        [RequiresDynamicCode(AotWarnings.Rendering)]
         public IServiceCollection AddFormCraftMudBlazor()
         {
             // Fail here rather than render a container holding two adapters, which resolves

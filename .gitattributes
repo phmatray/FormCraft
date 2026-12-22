@@ -1,0 +1,2 @@
+# Every text file is LF, as .editorconfig asks, whatever core.autocrlf says.
+* text=auto eol=lf

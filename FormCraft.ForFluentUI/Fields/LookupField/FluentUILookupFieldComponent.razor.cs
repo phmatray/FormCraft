@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components.Web;
 
 namespace FormCraft.ForFluentUI;
@@ -101,6 +102,7 @@ public partial class FluentUILookupFieldComponent<TModel, TValue>
         }
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = AotWarnings.WarnedAtRegistration)]
     private async Task LoadRowsAsync()
     {
         var dataProvider = GetAttribute<object>("LookupDataProvider");
@@ -185,6 +187,7 @@ public partial class FluentUILookupFieldComponent<TModel, TValue>
     /// <summary>
     /// Projects the configured <c>LookupColumn&lt;TItem&gt;</c> list onto row-type-agnostic views.
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = AotWarnings.WarnedAtRegistration)]
     private List<LookupColumnView> BuildColumns()
     {
         if (GetAttribute<object>("LookupColumns") is not IEnumerable configured)

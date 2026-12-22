@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -34,6 +35,7 @@ public static class FormTemplates
     /// var contactFormConfig = FormTemplates.ContactForm&lt;ContactModel&gt;();
     /// </code>
     /// </example>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static IFormConfiguration<T> ContactForm<T>() where T : new()
     {
         var builder = FormBuilder<T>.Create();
@@ -105,6 +107,7 @@ public static class FormTemplates
     /// <exception cref="InvalidOperationException">
     /// Thrown when <typeparamref name="T"/> has none of the expected registration form properties.
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static IFormConfiguration<T> RegistrationForm<T>() where T : new()
     {
         var builder = FormBuilder<T>.Create();
@@ -170,6 +173,7 @@ public static class FormTemplates
     /// <exception cref="InvalidOperationException">
     /// Thrown when <typeparamref name="T"/> has none of the expected login form properties.
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static IFormConfiguration<T> LoginForm<T>() where T : new()
     {
         var builder = FormBuilder<T>.Create();
@@ -223,6 +227,7 @@ public static class FormTemplates
     /// <exception cref="InvalidOperationException">
     /// Thrown when <typeparamref name="T"/> has none of the expected address form properties.
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static IFormConfiguration<T> AddressForm<T>() where T : new()
     {
         var builder = FormBuilder<T>.Create();
@@ -285,16 +290,19 @@ public static class FormTemplates
         return builder.Build();
     }
 
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static bool TryGetStringProperty<T>(string propertyName, out PropertyInfo property)
     {
         return TryGetProperty<T>(propertyName, typeof(string), out property);
     }
 
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static bool TryGetBoolProperty<T>(string propertyName, out PropertyInfo property)
     {
         return TryGetProperty<T>(propertyName, typeof(bool), out property);
     }
 
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static bool TryGetProperty<T>(string propertyName, Type propertyType, out PropertyInfo property)
     {
         var candidate = typeof(T).GetProperty(propertyName, BindingFlags.Public | BindingFlags.Instance);

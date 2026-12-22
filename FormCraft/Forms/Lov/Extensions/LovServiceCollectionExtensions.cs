@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -29,6 +30,8 @@ public static class LovServiceCollectionExtensions
     /// });
     /// </code>
     /// </example>
+    [RequiresUnreferencedCode(AotWarnings.Rendering)]
+    [RequiresDynamicCode(AotWarnings.Rendering)]
     public static IServiceCollection AddFormCraftLov(
         this IServiceCollection services,
         Action<LovServiceOptions>? configure = null)
@@ -65,7 +68,7 @@ public static class LovServiceCollectionExtensions
     /// services.AddLovDataService&lt;CustomerLovService, Customer&gt;();
     /// </code>
     /// </example>
-    public static IServiceCollection AddLovDataService<TService, TItem>(
+    public static IServiceCollection AddLovDataService<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TService, TItem>(
         this IServiceCollection services)
         where TService : class, ILovDataService<TItem>
     {

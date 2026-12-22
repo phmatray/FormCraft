@@ -51,6 +51,18 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
+
+    <!--
+      IsAotCompatible (ADR 0040) stays unset: FormCraft does not work under Native AOT, because it closes
+      generic components over runtime types and reads models by reflection. The analyzers that property
+      would turn on run anyway, so reflection added without an annotation still fails the build.
+    -->
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+
+    <!-- ADR 0044: the baseline version is in Directory.Build.props. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 
   <ItemGroup>
@@ -64,6 +76,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FormCraft\FormCraft.csproj" />
+    <Compile Include="..\FormCraft\AotWarnings.cs" Link="AotWarnings.cs" />
   </ItemGroup>
 
   <ItemGroup>

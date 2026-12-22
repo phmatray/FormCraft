@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FormCraft.ForFluentUI.Extensions;
@@ -38,6 +39,8 @@ public static class ServiceCollectionExtensions
         /// builder.Services.AddFormCraftFluentUI();
         /// </code>
         /// </example>
+        [RequiresUnreferencedCode(AotWarnings.Rendering)]
+        [RequiresDynamicCode(AotWarnings.Rendering)]
         public IServiceCollection AddFormCraftFluentUI()
         {
             // Renderer selection picks the FIRST IFieldRenderer whose CanRender matches, so a

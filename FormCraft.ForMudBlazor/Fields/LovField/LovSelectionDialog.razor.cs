@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
@@ -9,7 +10,7 @@ namespace FormCraft.ForMudBlazor;
 /// </summary>
 /// <typeparam name="TItem">The type of items in the LOV.</typeparam>
 /// <typeparam name="TValue">The type of the selected value.</typeparam>
-public partial class LovSelectionDialog<TItem, TValue> : IDisposable
+public partial class LovSelectionDialog<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TItem, TValue> : IDisposable
 {
     private MudDataGrid<TItem>? _dataGrid;
     private HashSet<TItem> _selectedItemsSet = [];

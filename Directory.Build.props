@@ -21,6 +21,18 @@
     <!-- Version, AssemblyVersion, FileVersion, PackageVersion -->
     <MinVerTagPrefix>v</MinVerTagPrefix>
     <MinVerDefaultPreReleaseIdentifiers>preview</MinVerDefaultPreReleaseIdentifiers>
+
+    <!--
+      ADR 0044: the release each package is compared with when it is packed. Renovate bumps it once a
+      release is on nuget.org; never bump it in the release PR, where that version does not exist yet.
+    -->
+    <PackageValidationBaselineVersion>5.0.0</PackageValidationBaselineVersion>
+    <!--
+      CP0003 compares assembly versions. A clone without tags (CI's shallow checkout, a fork) gets 0.0.0
+      from MinVer, which is always lower than the baseline, and the packages are validated on every
+      build. The API comparison itself does not depend on the version and stays on.
+    -->
+    <NoWarn>$(NoWarn);CP0003</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
