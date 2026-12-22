@@ -31,6 +31,7 @@ the controls, runs your validation on the server and announces required fields t
 - [Accessibility](#accessibility)
 - [Documentation](#documentation)
 - [Tech Stack](#tech-stack)
+- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -111,6 +112,11 @@ Adapters are mutually exclusive: `AddFormCraftMudBlazor()` and `AddFormCraftFlue
 registered in the same container, and the second call throws.
 
 **Target frameworks:** `net10.0` and `net11.0`.
+
+**Trimming and Native AOT:** FormCraft picks a renderer for each field at run time and reads your model by
+reflection. The entry points that need it, such as `AddFormCraft()`, raise trim and AOT warnings if you
+publish with full trimming or Native AOT. The packages are not marked trimmable, so a default Blazor
+WebAssembly publish leaves them whole.
 
 ## Quick start
 
@@ -661,6 +667,15 @@ What changed in each release is in the [changelog](CHANGELOG.md) and on the
 - Shouldly
 
 <!-- portfolio-techstack:end -->
+
+## Roadmap
+
+- Expose a field's effective disabled state to custom templates, so they no longer evaluate
+  `DisabledCondition` themselves ([#484](https://github.com/phmatray/FormCraft/issues/484)).
+- Drop the `NU5104` suppression left in `FormCraft.ForFluentUI` from the Fluent UI Blazor v5 release
+  candidates ([#280](https://github.com/phmatray/FormCraft/issues/280)).
+
+Everything else planned or reported is in the [open issues](https://github.com/phmatray/FormCraft/issues).
 
 ## Contributing
 
