@@ -19,9 +19,13 @@ Axis 7 targeted `net10.0`, with `net8.0;net10.0` for NuGet libraries. .NET 8 and
 
 Products (apps, services, dotnet tools, tests, samples) target `net11.0`. Libraries (a `PackageId`, no `<OutputType>Exe</OutputType>`) target `net10.0;net11.0`, declared in their csproj. Nothing targets a framework out of support. Supersedes axis 7 of repo-audit's `standard-portefeuille.md`.
 
+The scope excepts `phmatray/duel-ia-tests`: its projects are the evidence and the frozen bench of a published experiment, run in containers pinned to the .NET 10 SDK.
+
 ```virgil
 scope:
   stack: dotnet
+  except:
+    - "phmatray/duel-ia-tests"
 checks:
   - builtin: tfm
     argument: net11.0
