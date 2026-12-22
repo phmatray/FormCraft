@@ -26,6 +26,7 @@
             @for (var l = 0; l < Levels.Length; l++)
             {
                 var level = Levels[l];
+                var isFirstLevel = l == 0; // captured by NavLink's ChildContent, which runs after the loop
                 var demos = DemoRegistry.GetDemosByLevel(level);
                 <div class="fc-side__group">
                     <p class="fc-side__label">
@@ -41,7 +42,7 @@
                     {
                         <NavLink href="@demo.Id" Match="NavLinkMatch.All">
                             @demo.Title
-                            @if (demo.IsLevelEntryPoint && l == 0)
+                            @if (demo.IsLevelEntryPoint && isFirstLevel)
                             {
                                 <span class="fc-badge-start">Start</span>
                             }
