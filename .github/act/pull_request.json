@@ -1,0 +1,11 @@
+{
+  "action": "opened",
+  "number": 1,
+  "pull_request": {
+    "number": 1,
+    "title": "chore: run the workflows locally",
+    "draft": false,
+    "head": { "ref": "local" },
+    "base": { "ref": "dev" }
+  }
+}
