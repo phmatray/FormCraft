@@ -19,10 +19,14 @@ An application published with Native AOT can only use libraries that survive tri
 
 Every .NET library project sets `IsAotCompatible` to `true`. The property turns on the trim, AOT and single-file analyzers for the library itself, so with warnings as errors (ADR 0020) a library that would break a Native AOT consumer does not build.
 
+The scope excepts `phmatray/FormCraft`: it closes generic components over the runtime type of each form field and reads models by reflection, so it does not work under Native AOT and must not declare that it does. It turns the trim, AOT and single-file analyzers on directly, and its entry points carry `[RequiresUnreferencedCode]` and `[RequiresDynamicCode]`, so a consumer who publishes with Native AOT is warned.
+
 ```virgil
 scope:
   stack: dotnet
   kind: [library, tool]
+  except:
+    - "phmatray/FormCraft"
 checks:
   - id: aot-compatible
     msbuild-property: { name: IsAotCompatible, equals: true, projects: library }
