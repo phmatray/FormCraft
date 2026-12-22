@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -57,6 +58,7 @@ internal static class MemberPathResolver
     /// fails closed: a configured field that cannot be reached must never be skipped silently, since
     /// skipping it leaves the value in plaintext.
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     internal static PropertyInfo[] ResolveStringProperty(Type rootType, string dottedPath)
     {
         var segments = dottedPath.Split('.');
@@ -112,6 +114,7 @@ internal static class MemberPathResolver
     /// than guess. A diamond that converges on the *same* interface is not ambiguous —
     /// <see cref="Type.GetInterfaces"/> already de-duplicates it to one entry.
     /// </remarks>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static PropertyInfo? ResolveFromBaseInterfaces(Type interfaceType, string name)
     {
         PropertyInfo? found = null;

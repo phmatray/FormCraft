@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForFluentUI;
 
 /// <summary>
@@ -13,6 +15,8 @@ public class FluentUINumericFieldRenderer : FieldRendererBase
     /// component so null displays as an empty input and round-trips back to the model instead of
     /// being coerced to <c>default(TValue)</c> (#150).
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2076", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     protected override Type ResolveComponentType<TModel>(IFieldRenderContext<TModel> context)
     {
         var underlyingType = Nullable.GetUnderlyingType(context.ActualFieldType);

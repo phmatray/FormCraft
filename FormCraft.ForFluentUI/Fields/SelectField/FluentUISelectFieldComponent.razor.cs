@@ -1,9 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForFluentUI;
 
 /// <summary>
 /// Renders a field configured with <c>.WithOptions(...)</c> as a Fluent UI select.
 /// </summary>
-public partial class FluentUISelectFieldComponent<TModel, TValue>
+public partial class FluentUISelectFieldComponent<TModel, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>
 {
     private TValue? _localValue;
 
@@ -54,6 +56,7 @@ public partial class FluentUISelectFieldComponent<TModel, TValue>
     /// <c>TValue</c>, for instance. This mirrors the MudBlazor adapter's resolution so the same
     /// <c>.WithOptions(...)</c> call behaves identically on both.
     /// </remarks>
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = AotWarnings.WarnedAtRegistration)]
     private IEnumerable<SelectOption<TValue>> ResolveOptions()
     {
         if (!Context.Field.AdditionalAttributes.TryGetValue("Options", out var optionsObj) || optionsObj is null)

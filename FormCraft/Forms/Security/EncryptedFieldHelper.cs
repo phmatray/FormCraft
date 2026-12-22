@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -16,6 +17,7 @@ public static class EncryptedFieldHelper
     /// A listed field cannot be resolved to a writable <see cref="string"/> property — checked for every
     /// field before any is modified, so the model is never left half-encrypted.
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static void EncryptFields<TModel>(TModel model, IFormSecurity security, IEncryptionService encryptionService)
         where TModel : new()
         => TransformFields(model, security, value => encryptionService.Encrypt(value));
@@ -27,10 +29,12 @@ public static class EncryptedFieldHelper
     /// <exception cref="ArgumentException">
     /// A listed field cannot be resolved to a writable <see cref="string"/> property.
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static void DecryptFields<TModel>(TModel model, IFormSecurity security, IEncryptionService encryptionService)
         where TModel : new()
         => TransformFields(model, security, value => encryptionService.Decrypt(value));
 
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static void TransformFields<TModel>(TModel model, IFormSecurity security, Func<string, string?> transform)
     {
         if (model == null || security?.EncryptedFields == null || security.EncryptedFields.Count == 0)
@@ -67,6 +71,7 @@ public static class EncryptedFieldHelper
         }
     }
 
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static PropertyInfo[] ResolveWritable(Type modelType, string path)
     {
         var chain = MemberPathResolver.ResolveStringProperty(modelType, path);
@@ -85,6 +90,7 @@ public static class EncryptedFieldHelper
     /// <summary>
     /// Creates a clone of the model with encrypted fields decrypted for display.
     /// </summary>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static TModel CreateDecryptedCopy<TModel>(TModel model, IFormSecurity security, IEncryptionService encryptionService)
         where TModel : new()
     {

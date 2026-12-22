@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -179,6 +180,7 @@ public sealed class FormSecurityEnforcer<TModel>
     /// readable <see cref="string"/> property of <typeparamref name="TModel"/> — encryption fails
     /// closed rather than omitting a field the caller believes is encrypted (#423).
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public IReadOnlyDictionary<string, string?> EncryptConfiguredFields(TModel model, IFormSecurity? security)
     {
         var encryptionService = _services.GetService<IEncryptionService>()

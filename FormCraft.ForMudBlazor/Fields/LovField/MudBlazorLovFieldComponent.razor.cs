@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using MudBlazor;
 
 namespace FormCraft.ForMudBlazor;
@@ -13,7 +14,7 @@ namespace FormCraft.ForMudBlazor;
 /// </typeparam>
 /// <typeparam name="TKey">The per-item key type produced by the LOV configuration's value selector.</typeparam>
 /// <typeparam name="TItem">The type of items in the LOV.</typeparam>
-public partial class MudBlazorLovFieldComponent<TModel, TValue, TKey, TItem>
+public partial class MudBlazorLovFieldComponent<TModel, TValue, TKey, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] TItem>
 {
     private ILovDataProvider<TItem>? _dataProvider;
     private readonly List<TItem> _selectedItems = [];
@@ -310,6 +311,8 @@ public partial class MudBlazorLovFieldComponent<TModel, TValue, TKey, TItem>
     /// <summary>
     /// Clears the current selection.
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = AotWarnings.WarnedAtRegistration)]
     private async Task ClearSelection()
     {
         _selectedItems.Clear();

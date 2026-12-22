@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace FormCraft;
@@ -24,6 +25,7 @@ public class SecurityBuilder<TModel> where TModel : new()
     /// <typeparamref name="TModel"/> ending in a <see cref="string"/>. Encryption fails closed: a field
     /// that could not be reached would otherwise stay in plaintext without any error (#423).
     /// </exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public SecurityBuilder<TModel> EncryptField<TValue>(Expression<Func<TModel, TValue>> fieldExpression)
     {
         ArgumentNullException.ThrowIfNull(fieldExpression);

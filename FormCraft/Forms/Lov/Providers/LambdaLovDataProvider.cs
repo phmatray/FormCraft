@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft;
 
 /// <summary>
@@ -44,6 +46,7 @@ public class LambdaLovDataProvider<TItem> : ILovDataProvider<TItem>
     /// <param name="keySelector">Function to extract the key from an item.</param>
     /// <param name="searchPredicate">Optional custom search predicate.</param>
     /// <returns>A configured LambdaLovDataProvider.</returns>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static LambdaLovDataProvider<TItem> FromCollection(
         Func<IEnumerable<TItem>> collectionFactory,
         Func<TItem, object> keySelector,
@@ -70,6 +73,7 @@ public class LambdaLovDataProvider<TItem> : ILovDataProvider<TItem>
     /// <param name="dataFunc">Async function to retrieve all items.</param>
     /// <param name="keySelector">Function to extract the key from an item.</param>
     /// <returns>A configured LambdaLovDataProvider.</returns>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static LambdaLovDataProvider<TItem> FromAsyncSource(
         Func<CancellationToken, Task<IEnumerable<TItem>>> dataFunc,
         Func<TItem, object> keySelector)

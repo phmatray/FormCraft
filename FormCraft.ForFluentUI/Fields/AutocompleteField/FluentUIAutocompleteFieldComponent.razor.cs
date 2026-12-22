@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.FluentUI.AspNetCore.Components;
 namespace FormCraft.ForFluentUI;
 
@@ -6,7 +7,7 @@ namespace FormCraft.ForFluentUI;
 /// </summary>
 /// <typeparam name="TModel">The form's model type.</typeparam>
 /// <typeparam name="TValue">The field's value type.</typeparam>
-public partial class FluentUIAutocompleteFieldComponent<TModel, TValue>
+public partial class FluentUIAutocompleteFieldComponent<TModel, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TValue>
 {
     private IEnumerable<SelectOption<TValue>> _options = [];
     private SelectOption<TValue>? _selectedOption;

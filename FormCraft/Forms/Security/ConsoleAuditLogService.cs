@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
@@ -29,6 +30,8 @@ public class ConsoleAuditLogService : IAuditLogService
     /// Optional audit log configuration. When provided, fields listed in
     /// <see cref="AuditLogConfiguration.ExcludedFields"/> have their values redacted before logging.
     /// </param>
+    [RequiresUnreferencedCode(AotWarnings.Rendering)]
+    [RequiresDynamicCode(AotWarnings.Rendering)]
     public ConsoleAuditLogService(ILogger<ConsoleAuditLogService> logger, AuditLogConfiguration? configuration = null)
     {
         _logger = logger;
@@ -41,6 +44,8 @@ public class ConsoleAuditLogService : IAuditLogService
     }
 
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The constructor carries RequiresUnreferencedCode and RequiresDynamicCode.")]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "The constructor carries RequiresUnreferencedCode and RequiresDynamicCode.")]
     public Task LogAsync(AuditLogEntry entry)
     {
         var logLevel = entry.EventType switch

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 
@@ -53,6 +54,7 @@ public partial class MudBlazorLookupDialog : ComponentBase
         ExtractColumnDefinitions();
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = AotWarnings.WarnedAtRegistration)]
     private void ExtractColumnDefinitions()
     {
         if (Columns == null)
@@ -95,6 +97,7 @@ public partial class MudBlazorLookupDialog : ComponentBase
         }
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = AotWarnings.WarnedAtRegistration)]
     private async Task<TableData<object>> LoadServerData(TableState state, CancellationToken cancellationToken)
     {
         _loading = true;

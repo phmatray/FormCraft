@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace FormCraft;
@@ -28,6 +29,7 @@ public static class ContactFormTemplate
         /// Requires the model to have properties: FirstName (string), LastName (string), Email (string), Phone (string).
         /// If properties don't exist, exceptions will be thrown at runtime.
         /// </remarks>
+        [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
         public FormBuilder<TModel> AsContactForm()
         {
             return builder
@@ -53,6 +55,7 @@ public static class ContactFormTemplate
         /// Requires the model to have properties: FirstName (string), LastName (string), Email (string), Password (string), AcceptTerms (bool).
         /// If properties don't exist, exceptions will be thrown at runtime.
         /// </remarks>
+        [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
         public FormBuilder<TModel> AsRegistrationForm()
         {
             return builder
@@ -71,6 +74,7 @@ public static class ContactFormTemplate
     /// <param name="propertyName">The name of the string property to access.</param>
     /// <returns>A lambda expression that can access the specified property.</returns>
     /// <exception cref="ArgumentException">Thrown when the property doesn't exist on the model type.</exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static Expression<Func<TModel, string>> GetPropertyExpression<TModel>(string propertyName)
     {
         var parameter = Expression.Parameter(typeof(TModel), "x");
@@ -85,6 +89,7 @@ public static class ContactFormTemplate
     /// <param name="propertyName">The name of the boolean property to access.</param>
     /// <returns>A lambda expression that can access the specified property.</returns>
     /// <exception cref="ArgumentException">Thrown when the property doesn't exist on the model type.</exception>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     private static Expression<Func<TModel, bool>> GetBoolPropertyExpression<TModel>(string propertyName)
     {
         var parameter = Expression.Parameter(typeof(TModel), "x");

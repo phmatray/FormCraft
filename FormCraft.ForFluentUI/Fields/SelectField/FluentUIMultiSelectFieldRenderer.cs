@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForFluentUI;
 
 /// <summary>
@@ -14,6 +16,8 @@ public class FluentUIMultiSelectFieldRenderer : FieldRendererBase
         => field.AdditionalAttributes.ContainsKey("MultiSelectOptions") && GetItemType(fieldType) != null;
 
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("Trimming", "IL2076", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     protected override Type ResolveComponentType<TModel>(IFieldRenderContext<TModel> context)
     {
         var itemType = GetItemType(context.ActualFieldType)
@@ -23,6 +27,7 @@ public class FluentUIMultiSelectFieldRenderer : FieldRendererBase
         return typeof(FluentUIMultiSelectFieldComponent<,>).MakeGenericType(typeof(TModel), itemType);
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = AotWarnings.WarnedAtRegistration)]
     private static Type? GetItemType(Type fieldType)
     {
         // string is IEnumerable<char>, but a string field is never a multi-select.

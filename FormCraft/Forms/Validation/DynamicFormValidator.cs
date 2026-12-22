@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -319,6 +320,8 @@ public class DynamicFormValidator<TModel> : ComponentBase, IDisposable where TMo
     /// still run once per configuration — but every call on the result afterwards goes through
     /// <see cref="ICollectionValidator"/> directly, with no further <c>MethodInfo.Invoke</c>.
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2076", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     private static ICollectionValidator CreateValidator(ICollectionFieldConfigurationBase collectionField)
     {
         var validatorType = typeof(CollectionFieldValidator<,>)

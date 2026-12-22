@@ -21,6 +21,12 @@
     <!-- Version, AssemblyVersion, FileVersion, PackageVersion -->
     <MinVerTagPrefix>v</MinVerTagPrefix>
     <MinVerDefaultPreReleaseIdentifiers>preview</MinVerDefaultPreReleaseIdentifiers>
+
+    <!--
+      ADR 0044: the release each package is compared with when it is packed. Renovate bumps it once a
+      release is on nuget.org; never bump it in the release PR, where that version does not exist yet.
+    -->
+    <PackageValidationBaselineVersion>5.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <ItemGroup>

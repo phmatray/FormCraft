@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace FormCraft.ForMudBlazor;
@@ -13,6 +14,8 @@ public class MudBlazorSliderRenderer : CustomFieldRendererBase<double>
     /// </summary>
     /// <param name="context">The field render context containing field configuration and model information.</param>
     /// <returns>A RenderFragment that renders the MudSlider component.</returns>
+    [UnconditionalSuppressMessage("Trimming", "IL2076", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     public override RenderFragment Render(IFieldRenderContext context)
     {
         return builder =>

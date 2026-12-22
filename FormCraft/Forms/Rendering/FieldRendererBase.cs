@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
@@ -18,6 +19,7 @@ public abstract class FieldRendererBase : IFieldRenderer
     public abstract bool CanRender(Type fieldType, IFieldConfiguration<object, object> field);
 
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = AotWarnings.WarnedAtRegistration)]
     public RenderFragment Render<TModel>(IFieldRenderContext<TModel> context)
     {
         return builder =>
@@ -42,6 +44,8 @@ public abstract class FieldRendererBase : IFieldRenderer
     /// field type (2 arguments). Override for components with additional generic
     /// arguments that must be derived from the field configuration.
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2055", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     protected virtual Type ResolveComponentType<TModel>(IFieldRenderContext<TModel> context)
     {
         var componentType = ComponentType;

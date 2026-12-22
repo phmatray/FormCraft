@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft;
 
 /// <summary>
@@ -40,6 +42,7 @@ public static class EncryptionServiceExtensions
     /// await repository.SaveAsync(model with { SSN = encrypted["SSN"] });
     /// </code>
     /// </example>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static IReadOnlyDictionary<string, string?> EncryptConfiguredFields<TModel>(
         this IEncryptionService encryptionService,
         TModel model,
@@ -81,6 +84,7 @@ public static class EncryptionServiceExtensions
     /// <param name="model">The model holding the plaintext values.</param>
     /// <param name="configuration">The form configuration whose <see cref="IFormConfiguration{TModel}.Security"/> settings are used.</param>
     /// <returns>A dictionary keyed by field name containing the encrypted values.</returns>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static IReadOnlyDictionary<string, string?> EncryptConfiguredFields<TModel>(
         this IEncryptionService encryptionService,
         TModel model,

@@ -51,6 +51,19 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
+
+    <!--
+      ADR 0040: runs the trim, AOT and single-file analyzers here, so new reflection fails the build.
+      IsTrimmable stays false on purpose. IsAotCompatible would default it to true, and Blazor
+      WebAssembly trims every assembly marked trimmable while hiding the warnings: existing apps would
+      start losing members this library reads by reflection.
+    -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+
+    <!-- ADR 0044: the baseline version is in Directory.Build.props. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
   </PropertyGroup>
 
   <ItemGroup>
@@ -64,6 +77,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FormCraft\FormCraft.csproj" />
+    <Compile Include="..\FormCraft\AotWarnings.cs" Link="AotWarnings.cs" />
   </ItemGroup>
 
   <ItemGroup>

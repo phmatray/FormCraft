@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft;
 
 /// <summary>
@@ -33,6 +35,7 @@ public static class NumericTypeDefaults<TValue>
     /// <summary>The default step for an unconfigured field.</summary>
     public static readonly TValue Step = ResolveStep();
 
+    [UnconditionalSuppressMessage("Trimming", "IL2090", Justification = AotWarnings.WarnedAtRegistration)]
     private static TValue ResolveBound(string fieldName)
     {
         var field = typeof(TValue).GetField(fieldName);

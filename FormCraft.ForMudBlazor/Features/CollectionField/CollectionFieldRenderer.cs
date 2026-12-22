@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace FormCraft.ForMudBlazor;
@@ -18,6 +19,8 @@ public static class CollectionFieldRenderer
     /// <param name="collectionFieldConfig">The collection field configuration (must implement ICollectionFieldConfigurationBase).</param>
     /// <param name="onCollectionChanged">Callback invoked when the collection changes.</param>
     /// <returns>A RenderFragment that renders the collection field.</returns>
+    [UnconditionalSuppressMessage("Trimming", "IL2076", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     public static RenderFragment Render<TModel>(
         TModel model,
         ICollectionFieldConfigurationBase collectionFieldConfig,

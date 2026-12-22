@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace FormCraft;
@@ -53,6 +54,7 @@ public class LovBuilder<TModel, TValue, TItem> where TModel : new()
     /// </summary>
     /// <param name="collectionFactory">Function that returns the collection of items.</param>
     /// <returns>The LovBuilder instance for method chaining.</returns>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public LovBuilder<TModel, TValue, TItem> WithDataSource(Func<IEnumerable<TItem>> collectionFactory)
     {
         ArgumentNullException.ThrowIfNull(collectionFactory);

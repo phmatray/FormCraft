@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace FormCraft.ForFluentUI;
@@ -13,6 +14,7 @@ namespace FormCraft.ForFluentUI;
 public class FluentUISliderRenderer : CustomFieldRendererBase<double>
 {
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     public override RenderFragment Render(IFieldRenderContext context)
     {
         return builder =>
@@ -34,6 +36,7 @@ public class FluentUISliderRenderer : CustomFieldRendererBase<double>
 public class FluentUIRatingRenderer : CustomFieldRendererBase<int>
 {
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     public override RenderFragment Render(IFieldRenderContext context)
     {
         return builder =>
@@ -54,6 +57,7 @@ public class FluentUIRatingRenderer : CustomFieldRendererBase<int>
 public class FluentUIColorPickerRenderer : CustomFieldRendererBase<string>
 {
     /// <inheritdoc />
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     public override RenderFragment Render(IFieldRenderContext context)
     {
         return builder =>

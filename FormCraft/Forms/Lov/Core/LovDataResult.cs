@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft;
 
 /// <summary>
@@ -54,6 +56,7 @@ public class LovDataResult<TItem>
     /// <param name="items">The complete collection of items.</param>
     /// <param name="query">The query to apply for context filtering, sorting and pagination.</param>
     /// <returns>A filtered, sorted, and paginated LovDataResult.</returns>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static LovDataResult<TItem> FromCollection(
         IEnumerable<TItem> items,
         LovQuery query)
@@ -74,6 +77,7 @@ public class LovDataResult<TItem>
     /// a non-blank <see cref="LovQuery.SearchText"/> is accepted but ignored.
     /// </param>
     /// <returns>A filtered, sorted, and paginated LovDataResult.</returns>
+    [RequiresUnreferencedCode(AotWarnings.ModelReflection)]
     public static LovDataResult<TItem> FromCollection(
         IEnumerable<TItem> items,
         LovQuery query,

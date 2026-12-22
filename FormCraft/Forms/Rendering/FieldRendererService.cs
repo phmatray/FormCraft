@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -96,6 +97,8 @@ public class FieldRendererService : IFieldRendererService
         return builder => builder.AddContent(0, $"Unsupported field type: {fieldType.Name} for field: {field.FieldName}");
     }
 
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = AotWarnings.WarnedAtRegistration)]
     private ICustomFieldRenderer? TryResolveCustomRenderer(Type rendererType, Type fieldType)
     {
         try

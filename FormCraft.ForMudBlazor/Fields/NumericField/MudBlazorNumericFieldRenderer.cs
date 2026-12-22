@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForMudBlazor;
 
 /// <summary>
@@ -13,6 +15,8 @@ public class MudBlazorNumericFieldRenderer : FieldRendererBase
     /// component so null displays as an empty input and round-trips back to the
     /// model instead of being coerced to default(TValue) (#150).
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2076", Justification = AotWarnings.WarnedAtRegistration)]
+    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = AotWarnings.WarnedAtRegistration)]
     protected override Type ResolveComponentType<TModel>(IFieldRenderContext<TModel> context)
     {
         var underlyingType = Nullable.GetUnderlyingType(context.ActualFieldType);

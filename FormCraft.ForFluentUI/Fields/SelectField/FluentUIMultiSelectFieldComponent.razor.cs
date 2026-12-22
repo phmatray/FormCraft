@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForFluentUI;
 
 /// <summary>
@@ -5,7 +7,7 @@ namespace FormCraft.ForFluentUI;
 /// </summary>
 /// <typeparam name="TModel">The form's model type.</typeparam>
 /// <typeparam name="TItem">The type of an individual option value.</typeparam>
-public partial class FluentUIMultiSelectFieldComponent<TModel, TItem>
+public partial class FluentUIMultiSelectFieldComponent<TModel, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TItem>
 {
     private IEnumerable<SelectOption<TItem>> _selectedOptions = [];
 

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -21,6 +22,8 @@ public static class AttributeFormBuilderExtensions
         /// select, checkbox, and textarea fields along with validation attributes.
         /// </summary>
         /// <returns>The builder instance for chaining.</returns>
+        [RequiresUnreferencedCode(AotWarnings.Rendering)]
+        [RequiresDynamicCode(AotWarnings.Rendering)]
         public FormBuilder<TModel> AddFieldsFromAttributes()
         {
             foreach (var prop in typeof(TModel).GetProperties())
@@ -283,6 +286,8 @@ public static class AttributeFormBuilderExtensions
         ApplyValidationAttributes(field, prop, dateAttr.Label);
     }
 
+    [RequiresUnreferencedCode(AotWarnings.Rendering)]
+    [RequiresDynamicCode(AotWarnings.Rendering)]
     private static void AddSelectField<TModel>(FormBuilder<TModel> builder, PropertyInfo prop,
         SelectFieldAttribute selectAttr) where TModel : new()
     {

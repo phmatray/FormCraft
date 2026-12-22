@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace FormCraft.ForMudBlazor;
 
 public partial class MudBlazorSelectFieldComponent<TModel, TValue>
@@ -47,6 +49,7 @@ public partial class MudBlazorSelectFieldComponent<TModel, TValue>
     /// with the underlying value type for a nullable TValue), matching the conversion the
     /// legacy render path performed via reflection.
     /// </summary>
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = AotWarnings.WarnedAtRegistration)]
     private IEnumerable<SelectOption<TValue>> ResolveOptions()
     {
         if (!Context.Field.AdditionalAttributes.TryGetValue("Options", out var optionsObj) || optionsObj is null)

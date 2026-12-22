@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 
@@ -127,7 +128,7 @@ public class FieldGroupBuilder<TModel> where TModel : new()
     /// </summary>
     /// <typeparam name="TComponent">The component type to render.</typeparam>
     /// <returns>The FieldGroupBuilder instance for method chaining.</returns>
-    public FieldGroupBuilder<TModel> WithHeaderRightContent<TComponent>() where TComponent : IComponent
+    public FieldGroupBuilder<TModel> WithHeaderRightContent<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>() where TComponent : IComponent
     {
         _fieldGroup.HeaderRightContent = builder =>
         {
@@ -144,7 +145,7 @@ public class FieldGroupBuilder<TModel> where TModel : new()
     /// <typeparam name="TComponent">The component type to render.</typeparam>
     /// <param name="parameters">Action to configure component parameters.</param>
     /// <returns>The FieldGroupBuilder instance for method chaining.</returns>
-    public FieldGroupBuilder<TModel> WithHeaderRightContent<TComponent>(Action<Dictionary<string, object>> parameters) where TComponent : IComponent
+    public FieldGroupBuilder<TModel> WithHeaderRightContent<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TComponent>(Action<Dictionary<string, object>> parameters) where TComponent : IComponent
     {
         _fieldGroup.HeaderRightContent = builder =>
         {
